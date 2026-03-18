@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>SampleApi.Benchmarks.MonitoringBenchmark-20260318-210647</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.13.12, Windows 11 (10.0.26200.8037)
+AMD Ryzen 5 5600, 1 CPU, 12 logical and 6 physical cores
+.NET SDK 9.0.308
+  [Host]     : .NET 6.0.36 (6.0.3624.51421), X64 RyuJIT AVX2
+  DefaultJob : .NET 6.0.36 (6.0.3624.51421), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method        </th><th>DeviceCount</th><th>Mean  </th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>GetStatus_Fast</td><td>100</td><td>11.78 ns</td><td>0.165 ns</td><td>0.154 ns</td><td>1.00</td><td>0.00</td><td>-</td><td>-</td><td>-</td><td>NA</td>
+</tr><tr><td>GetStatus_Slow</td><td>100</td><td>327.99 ns</td><td>2.387 ns</td><td>2.116 ns</td><td>27.88</td><td>0.44</td><td>-</td><td>-</td><td>-</td><td>NA</td>
+</tr><tr><td>AggregateStatus_Fast</td><td>100</td><td>1,933.22 ns</td><td>13.843 ns</td><td>12.271 ns</td><td>164.33</td><td>2.36</td><td>0.0191</td><td>-</td><td>328 B</td><td>NA</td>
+</tr><tr><td>AggregateStatus_Slow</td><td>100</td><td>2,661.86 ns</td><td>24.894 ns</td><td>20.788 ns</td><td>226.02</td><td>3.00</td><td>0.2251</td><td>-</td><td>3784 B</td><td>NA</td>
+</tr><tr><td>GetStatus_Fast</td><td>1000</td><td>11.83 ns</td><td>0.159 ns</td><td>0.149 ns</td><td>1.00</td><td>0.00</td><td>-</td><td>-</td><td>-</td><td>NA</td>
+</tr><tr><td>GetStatus_Slow</td><td>1000</td><td>3,090.75 ns</td><td>21.927 ns</td><td>20.511 ns</td><td>261.26</td><td>4.49</td><td>-</td><td>-</td><td>-</td><td>NA</td>
+</tr><tr><td>AggregateStatus_Fast</td><td>1000</td><td>20,603.36 ns</td><td>408.098 ns</td><td>419.087 ns</td><td>1,745.23</td><td>47.83</td><td>-</td><td>-</td><td>328 B</td><td>NA</td>
+</tr><tr><td>AggregateStatus_Slow</td><td>1000</td><td>22,400.93 ns</td><td>315.006 ns</td><td>294.657 ns</td><td>1,893.31</td><td>25.29</td><td>1.3123</td><td>0.0610</td><td>22272 B</td><td>NA</td>
+</tr></tbody></table>
+</body>
+</html>

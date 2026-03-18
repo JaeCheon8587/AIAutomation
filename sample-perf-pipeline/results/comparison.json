@@ -1,0 +1,325 @@
+{
+  "Comparisons": [
+    {
+      "CurrentMeanNs": 1929.54,
+      "BaselineMeanNs": 1889.92,
+      "Method": "AggregateStatus_Fast",
+      "Parameters": "DeviceCount=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 328,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 328,
+      "MeanChangePercent": 2.1
+    },
+    {
+      "CurrentMeanNs": 20826.83,
+      "BaselineMeanNs": 19976.08,
+      "Method": "AggregateStatus_Fast",
+      "Parameters": "DeviceCount=1000",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 328,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 328,
+      "MeanChangePercent": 4.26
+    },
+    {
+      "CurrentMeanNs": 14518.14,
+      "BaselineMeanNs": 16405.19,
+      "Method": "Filter_Slow",
+      "Parameters": "BatchSize=1000",
+      "Verdict": "Improvement",
+      "CurrentAllocatedBytes": 16760,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 16760,
+      "MeanChangePercent": -11.5
+    },
+    {
+      "CurrentMeanNs": 11.73,
+      "BaselineMeanNs": 11.58,
+      "Method": "GetStatus_Fast",
+      "Parameters": "DeviceCount=1000",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 0,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 0,
+      "MeanChangePercent": 1.27
+    },
+    {
+      "CurrentMeanNs": 320.4,
+      "BaselineMeanNs": 322.93,
+      "Method": "GetStatus_Slow",
+      "Parameters": "DeviceCount=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 0,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 0,
+      "MeanChangePercent": -0.78
+    },
+    {
+      "CurrentMeanNs": 548.39,
+      "BaselineMeanNs": 573.14,
+      "Method": "Serialize_Fast",
+      "Parameters": "BatchSize=1000",
+      "Verdict": "Improvement",
+      "CurrentAllocatedBytes": 728,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 728,
+      "MeanChangePercent": -4.32
+    },
+    {
+      "CurrentMeanNs": 928.17,
+      "BaselineMeanNs": 912.54,
+      "Method": "Filter_Fast",
+      "Parameters": "BatchSize=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 856,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 856,
+      "MeanChangePercent": 1.71
+    },
+    {
+      "CurrentMeanNs": 2827657.7,
+      "BaselineMeanNs": 2735796.07,
+      "Method": "Parse_Slow",
+      "Parameters": "RecordCount=500",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 564412,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 564412,
+      "MeanChangePercent": 3.36
+    },
+    {
+      "CurrentMeanNs": 7266.81,
+      "BaselineMeanNs": 6816.13,
+      "Method": "ToCsv_Fast",
+      "Parameters": "RecordCount=50",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 15320,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 15320,
+      "MeanChangePercent": 6.61
+    },
+    {
+      "CurrentMeanNs": 574.44,
+      "BaselineMeanNs": 536.9,
+      "Method": "Serialize_Fast",
+      "Parameters": "BatchSize=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 728,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 728,
+      "MeanChangePercent": 6.99
+    },
+    {
+      "CurrentMeanNs": 68621.37,
+      "BaselineMeanNs": 68286.26,
+      "Method": "ToCsv_Fast",
+      "Parameters": "RecordCount=500",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 151936,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 151936,
+      "MeanChangePercent": 0.49
+    },
+    {
+      "CurrentMeanNs": 3258.43,
+      "BaselineMeanNs": 3033.21,
+      "Method": "GetStatus_Slow",
+      "Parameters": "DeviceCount=1000",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 0,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 0,
+      "MeanChangePercent": 7.43
+    },
+    {
+      "CurrentMeanNs": 23419.86,
+      "BaselineMeanNs": 21888.57,
+      "Method": "AggregateStatus_Slow",
+      "Parameters": "DeviceCount=1000",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 22272,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 22272,
+      "MeanChangePercent": 7.0
+    },
+    {
+      "CurrentMeanNs": 21538.41,
+      "BaselineMeanNs": 20988.29,
+      "Method": "Parse_Fast",
+      "Parameters": "RecordCount=50",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 5984,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 5984,
+      "MeanChangePercent": 2.62
+    },
+    {
+      "CurrentMeanNs": 14826.57,
+      "BaselineMeanNs": 12949.07,
+      "Method": "ToCsv_Slow",
+      "Parameters": "RecordCount=50",
+      "Verdict": "Warning",
+      "CurrentAllocatedBytes": 132664,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 132664,
+      "MeanChangePercent": 14.5
+    },
+    {
+      "CurrentMeanNs": 1555.37,
+      "BaselineMeanNs": 1539.45,
+      "Method": "Filter_Slow",
+      "Parameters": "BatchSize=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 1304,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 1304,
+      "MeanChangePercent": 1.03
+    },
+    {
+      "CurrentMeanNs": 272700.01,
+      "BaselineMeanNs": 264455.41,
+      "Method": "Parse_Slow",
+      "Parameters": "RecordCount=50",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 57192,
+      "MemoryChangePercent": -0.0,
+      "BaselineAllocatedBytes": 57193,
+      "MeanChangePercent": 3.12
+    },
+    {
+      "CurrentMeanNs": 664339.48,
+      "BaselineMeanNs": 742036.11,
+      "Method": "BatchSerializeSlow",
+      "Parameters": "BatchSize=1000",
+      "Verdict": "Improvement",
+      "CurrentAllocatedBytes": 1778593,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 1778553,
+      "MeanChangePercent": -10.47
+    },
+    {
+      "CurrentMeanNs": 525678.76,
+      "BaselineMeanNs": 596772.57,
+      "Method": "BatchSerialize_Fast",
+      "Parameters": "BatchSize=1000",
+      "Verdict": "Improvement",
+      "CurrentAllocatedBytes": 697913,
+      "MemoryChangePercent": -0.01,
+      "BaselineAllocatedBytes": 697993,
+      "MeanChangePercent": -11.91
+    },
+    {
+      "CurrentMeanNs": 63749.64,
+      "BaselineMeanNs": 63960.19,
+      "Method": "BatchSerializeSlow",
+      "Parameters": "BatchSize=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 177824,
+      "MemoryChangePercent": 0.01,
+      "BaselineAllocatedBytes": 177808,
+      "MeanChangePercent": -0.33
+    },
+    {
+      "CurrentMeanNs": 632.13,
+      "BaselineMeanNs": 646.69,
+      "Method": "Serialize_Slow",
+      "Parameters": "BatchSize=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 1152,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 1152,
+      "MeanChangePercent": -2.25
+    },
+    {
+      "CurrentMeanNs": 637.14,
+      "BaselineMeanNs": 695.87,
+      "Method": "Serialize_Slow",
+      "Parameters": "BatchSize=1000",
+      "Verdict": "Improvement",
+      "CurrentAllocatedBytes": 1152,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 1152,
+      "MeanChangePercent": -8.44
+    },
+    {
+      "CurrentMeanNs": 223261.39,
+      "BaselineMeanNs": 205040.9,
+      "Method": "Parse_Fast",
+      "Parameters": "RecordCount=500",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 52824,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 52824,
+      "MeanChangePercent": 8.89
+    },
+    {
+      "CurrentMeanNs": 9181.65,
+      "BaselineMeanNs": 10185.09,
+      "Method": "Filter_Fast",
+      "Parameters": "BatchSize=1000",
+      "Verdict": "Improvement",
+      "CurrentAllocatedBytes": 8056,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 8056,
+      "MeanChangePercent": -9.85
+    },
+    {
+      "CurrentMeanNs": 50954.58,
+      "BaselineMeanNs": 50764.45,
+      "Method": "BatchSerialize_Fast",
+      "Parameters": "BatchSize=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 69656,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 69656,
+      "MeanChangePercent": 0.37
+    },
+    {
+      "CurrentMeanNs": 2567.87,
+      "BaselineMeanNs": 2503.85,
+      "Method": "AggregateStatus_Slow",
+      "Parameters": "DeviceCount=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 3784,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 3784,
+      "MeanChangePercent": 2.56
+    },
+    {
+      "CurrentMeanNs": 564815.93,
+      "BaselineMeanNs": 494877.84,
+      "Method": "ToCsv_Slow",
+      "Parameters": "RecordCount=500",
+      "Verdict": "Warning",
+      "CurrentAllocatedBytes": 11847017,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 11847017,
+      "MeanChangePercent": 14.13
+    },
+    {
+      "CurrentMeanNs": 11.61,
+      "BaselineMeanNs": 11.52,
+      "Method": "GetStatus_Fast",
+      "Parameters": "DeviceCount=100",
+      "Verdict": "Normal",
+      "CurrentAllocatedBytes": 0,
+      "MemoryChangePercent": 0.0,
+      "BaselineAllocatedBytes": 0,
+      "MeanChangePercent": 0.75
+    }
+  ],
+  "Timestamp": "2026-03-18T22:55:24.6551018+09:00",
+  "Thresholds": {
+    "WarningPercent": 10,
+    "NormalPercent": 3,
+    "RegressionPercent": 20
+  },
+  "Summary": {
+    "Normal": 20,
+    "Regressions": 0,
+    "Improvements": 6,
+    "Warnings": 2,
+    "TotalBenchmarks": 28
+  }
+}

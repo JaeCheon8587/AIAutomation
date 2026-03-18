@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>SampleApi.Benchmarks.PublishBenchmark-20260318-223132</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.13.12, Windows 11 (10.0.26200.8037)
+AMD Ryzen 5 5600, 1 CPU, 12 logical and 6 physical cores
+.NET SDK 9.0.308
+  [Host]     : .NET 6.0.36 (6.0.3624.51421), X64 RyuJIT AVX2
+  DefaultJob : .NET 6.0.36 (6.0.3624.51421), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method       </th><th>BatchSize</th><th>Mean  </th><th>Error </th><th>StdDev</th><th>Median</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>Serialize_Fast</td><td>100</td><td>536.9 ns</td><td>8.80 ns</td><td>9.03 ns</td><td>532.7 ns</td><td>1.00</td><td>0.00</td><td>0.0429</td><td>-</td><td>728 B</td><td>1.00</td>
+</tr><tr><td>Serialize_Slow</td><td>100</td><td>646.7 ns</td><td>10.67 ns</td><td>9.98 ns</td><td>645.5 ns</td><td>1.20</td><td>0.03</td><td>0.0687</td><td>-</td><td>1152 B</td><td>1.58</td>
+</tr><tr><td>BatchSerialize_Fast</td><td>100</td><td>50,764.4 ns</td><td>1,011.77 ns</td><td>1,124.58 ns</td><td>50,629.1 ns</td><td>94.61</td><td>2.29</td><td>4.1504</td><td>0.2441</td><td>69656 B</td><td>95.68</td>
+</tr><tr><td>BatchSerializeSlow</td><td>100</td><td>63,960.2 ns</td><td>543.75 ns</td><td>454.05 ns</td><td>63,934.7 ns</td><td>119.04</td><td>1.90</td><td>10.6201</td><td>0.7324</td><td>177808 B</td><td>244.24</td>
+</tr><tr><td>Filter_Fast</td><td>100</td><td>912.5 ns</td><td>10.92 ns</td><td>9.68 ns</td><td>910.6 ns</td><td>1.70</td><td>0.04</td><td>0.0505</td><td>-</td><td>856 B</td><td>1.18</td>
+</tr><tr><td>Filter_Slow</td><td>100</td><td>1,539.5 ns</td><td>23.18 ns</td><td>20.55 ns</td><td>1,539.2 ns</td><td>2.87</td><td>0.07</td><td>0.0763</td><td>-</td><td>1304 B</td><td>1.79</td>
+</tr><tr><td>Serialize_Fast</td><td>1000</td><td>573.1 ns</td><td>11.21 ns</td><td>24.83 ns</td><td>569.3 ns</td><td>1.00</td><td>0.00</td><td>0.0429</td><td>-</td><td>728 B</td><td>1.00</td>
+</tr><tr><td>Serialize_Slow</td><td>1000</td><td>695.9 ns</td><td>13.14 ns</td><td>13.50 ns</td><td>693.4 ns</td><td>1.26</td><td>0.05</td><td>0.0687</td><td>-</td><td>1152 B</td><td>1.58</td>
+</tr><tr><td>BatchSerialize_Fast</td><td>1000</td><td>596,772.6 ns</td><td>24,776.77 ns</td><td>72,275.01 ns</td><td>569,929.6 ns</td><td>1,038.81</td><td>130.18</td><td>41.0156</td><td>13.6719</td><td>697993 B</td><td>958.78</td>
+</tr><tr><td>BatchSerializeSlow</td><td>1000</td><td>742,036.1 ns</td><td>14,766.98 ns</td><td>36,500.33 ns</td><td>735,510.2 ns</td><td>1,299.38</td><td>79.87</td><td>105.4688</td><td>41.9922</td><td>1778553 B</td><td>2,443.07</td>
+</tr><tr><td>Filter_Fast</td><td>1000</td><td>10,185.1 ns</td><td>194.23 ns</td><td>245.64 ns</td><td>10,195.8 ns</td><td>18.16</td><td>1.02</td><td>0.4730</td><td>-</td><td>8056 B</td><td>11.07</td>
+</tr><tr><td>Filter_Slow</td><td>1000</td><td>16,405.2 ns</td><td>305.12 ns</td><td>285.41 ns</td><td>16,501.6 ns</td><td>29.95</td><td>1.13</td><td>0.9766</td><td>0.0305</td><td>16760 B</td><td>23.02</td>
+</tr></tbody></table>
+</body>
+</html>

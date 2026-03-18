@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(bash \"C:/Users/cross/.claude/plugins/cache/nyldn-plugins/octo/9.4.2/scripts/orchestrate.sh\" detect-providers 2>&1)",
+      "Bash(dotnet --version)",
+      "Bash(dotnet build:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/demo-report.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/generate-report.ps1 -NoOpen)",
+      "Bash(powershell -ExecutionPolicy Bypass -Command \"Start-Process ''results/perf-report.html''\")",
+      "Bash(dotnet test:*)",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/run-baseline.ps1)",
+      "Bash('BASEPATH=/c/Users/cross/OneDrive/Desktop/AI 자동화/sample-perf-pipeline')",
+      "Read(//c/Users/cross/OneDrive/Desktop/AI 자동화/sample-perf-pipeline/$BASEPATH/results/baseline/**)",
+      "Bash(python3:*)",
+      "Bash(pwsh -NoProfile -Command \"./scripts/demo-report.ps1\")",
+      "Bash(pwsh -NoProfile -Command \"./scripts/generate-report.ps1 -NoOpen\")",
+      "Bash(pwsh -NoProfile -Command \"./scripts/analyze-with-ai.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/generate-report.ps1)",
+      "Bash(dotnet --list-sdks)",
+      "Bash(dotnet --list-runtimes)",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/run-current.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -File scripts/compare-benchmarks.ps1)",
+      "Bash(xxd \"/c/Users/cross/OneDrive/Desktop/AI 자동화/sample-perf-pipeline/scripts/compare-benchmarks.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -Command \"& { $ErrorActionPreference=''Stop''; . ./scripts/compare-benchmarks.ps1 }\")",
+      "Bash(powershell.exe -ExecutionPolicy Bypass -NoProfile -File scripts/compare-benchmarks.ps1)",
+      "Bash(powershell.exe -NoProfile -Command \"[System.IO.File]::ReadAllText\\(''scripts\\\\compare-benchmarks.ps1''\\).Length\")",
+      "Bash(powershell.exe -NoProfile -Command \"[System.IO.File]::ReadAllLines\\(''scripts\\\\compare-benchmarks.ps1''\\)[180..185] | ForEach-Object { $_ }\")",
+      "Bash(powershell.exe -NoProfile -Command \"try { $null = [System.Management.Automation.Language.Parser]::ParseFile\\(''scripts\\\\compare-benchmarks.ps1'', [ref]$null, [ref]$errors\\); $errors | ForEach-Object { $_.ToString\\(\\) } } catch { $_.Exception.Message }\")",
+      "Bash(pwsh.exe -NoProfile -File scripts/compare-benchmarks.ps1)",
+      "Bash(pwsh.exe -NoProfile -File scripts/generate-report.ps1)"
+    ]
+  },
+  "enabledPlugins": {
+    "octo@nyldn-plugins": true
+  }
+}

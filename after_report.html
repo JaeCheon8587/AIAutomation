@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI 성능 검토 보고서</title>
+    <style>
+      /* 성능 검토 웹 문서 표시 규칙: 라이트 모드 기본 (다크 모드 미사용) */
+      :root {
+        --bg: #f6f8fa;
+        --surface: #ffffff;
+        --border: #d0d7de;
+        --text: #1f2328;
+        --text-muted: #656d76;
+        --accent: #0969da;
+        --success: #1a7f37;
+        --warning: #9a6700;
+        --critical: #cf222e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        margin: 0;
+        padding: 2rem;
+        max-width: 960px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      h1 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-top: 0;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.75rem;
+      }
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-top: 2rem;
+        color: var(--accent);
+      }
+      h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 1.25rem;
+      }
+      p {
+        margin: 0.5rem 0;
+        color: var(--text-muted);
+      }
+      .meta {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 2rem;
+      }
+      section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.2em 0.5em;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .badge-critical {
+        background: rgba(207, 34, 46, 0.12);
+        color: var(--critical);
+      }
+      .badge-high {
+        background: rgba(154, 103, 0, 0.12);
+        color: var(--warning);
+      }
+      .badge-medium {
+        background: rgba(26, 127, 55, 0.12);
+        color: var(--success);
+      }
+      .badge-ok {
+        background: rgba(26, 127, 55, 0.14);
+        color: var(--success);
+      }
+      .badge-na {
+        background: rgba(101, 109, 118, 0.14);
+        color: var(--text-muted);
+      }
+      ul {
+        margin: 0.5rem 0;
+        padding-left: 1.5rem;
+      }
+      li {
+        margin: 0.25rem 0;
+      }
+      code {
+        background: rgba(0, 0, 0, 0.06);
+        padding: 0.15em 0.4em;
+        border-radius: 4px;
+        font-size: 0.9em;
+        color: var(--text);
+      }
+      .file {
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1rem 0;
+      }
+      .summary-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+      }
+      .summary-card .num {
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .summary-card .label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      nav.toc {
+        margin: 1rem 0;
+        padding: 1rem;
+        background: var(--surface);
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      nav.toc ul {
+        list-style: none;
+        padding-left: 0;
+      }
+      nav.toc a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      nav.toc a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>UI 성능 검토 보고서</h1>
+    <p class="meta">
+      프로젝트: mirero.dams.client · 기준: Vercel React Best Practices (57
+      rules, 8 categories) · 검토일: 2025-03-08 · 표시: 라이트 모드 (문서 규칙)
+    </p>
+
+    <nav class="toc" aria-label="목차">
+      <strong>목차</strong>
+      <ul>
+        <li><a href="#summary">요약</a></li>
+        <li><a href="#metrics">성능 지표 (Core Web Vitals)</a></li>
+        <li><a href="#cat1">1. Eliminating Waterfalls</a></li>
+        <li><a href="#cat2">2. Bundle Size Optimization</a></li>
+        <li><a href="#cat3">3. Server-Side Performance</a></li>
+        <li><a href="#cat4">4. Client-Side Data Fetching</a></li>
+        <li><a href="#cat5">5. Re-render Optimization</a></li>
+        <li><a href="#cat6">6. Rendering Performance</a></li>
+        <li><a href="#cat7">7. JavaScript Performance</a></li>
+        <li><a href="#cat8">8. Advanced Patterns</a></li>
+        <li><a href="#actions">우선순위별 액션 아이템</a></li>
+        <li><a href="#ref">참고</a></li>
+        <li><a href="#changelog">변경 이력</a></li>
+      </ul>
+    </nav>
+
+    <section id="summary">
+      <h2>요약</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span class="num">0</span>
+          <div class="label">CRITICAL 이슈</div>
+        </div>
+        <div class="summary-card">
+          <span class="num">2</span>
+          <div class="label">HIGH/MEDIUM 이슈</div>
+        </div>
+        <div class="summary-card">
+          <span class="num">5+</span>
+          <div class="label">권장 개선</div>
+        </div>
+        <div class="summary-card">
+          <span class="num">8+</span>
+          <div class="label">적합 항목</div>
+        </div>
+      </div>
+      <p>
+        React 18 + Vite + TanStack React Query + MUI 기반 클라이언트 앱을 Vercel
+        React Best Practices 기준으로 검토했습니다.
+        <strong
+          >bundle-barrel-imports는 전 프로젝트 전환 완료(barrel 임포트
+          0건)</strong
+        >이며, 조건부 렌더·localStorage 스키마·useTransition·스크롤 passive
+        리스너 등에서 추가 개선 여지가 있습니다.
+      </p>
+      <p>
+        <strong>검토 범위:</strong> barrel 임포트 0건, useQuery/useMutation 120+
+        파일, lazy 4곳(ClientRoutesWithAuth, LoginRoutes, LoginPage,
+        RegisterPage), React.memo/memo 3곳(LeftSearchToolbar, SideSubNav
+        NavItem, RightToolbarSpacer), 스크롤 passive 리스너 3곳(RecipesDataGrid,
+        RecipeLotsDataGrid, RecipeJobsDataGrid).
+      </p>
+    </section>
+
+    <section id="metrics">
+      <h2>성능 지표 (Google Core Web Vitals 등)</h2>
+      <p>
+        개선 시 목표로 둘 수 있는 지표와, 본 검토 이슈가 어떤 지표에 영향을
+        주는지 정리했습니다.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>지표</th>
+            <th>의미</th>
+            <th>권장(대략)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LCP</strong></td>
+            <td>Largest Contentful Paint — 메인 콘텐츠가 화면에 나올 때까지</td>
+            <td>≤2.5s</td>
+          </tr>
+          <tr>
+            <td><strong>INP</strong></td>
+            <td>Interaction to Next Paint — 클릭/탭 후 화면 반응까지</td>
+            <td>≤200ms</td>
+          </tr>
+          <tr>
+            <td><strong>CLS</strong></td>
+            <td>Cumulative Layout Shift — 레이아웃 흔들림</td>
+            <td>≤0.1</td>
+          </tr>
+          <tr>
+            <td><strong>FCP</strong></td>
+            <td>First Contentful Paint — 첫 픽셀 표시</td>
+            <td>≤1.8s</td>
+          </tr>
+          <tr>
+            <td><strong>TBT</strong></td>
+            <td>Total Blocking Time — 메인 스레드가 입력을 막은 시간</td>
+            <td>≤200ms</td>
+          </tr>
+          <tr>
+            <td><strong>Bundle size</strong></td>
+            <td>JS/CSS 번들 크기</td>
+            <td>최소화</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>본 검토 이슈 → 영향 지표</h3>
+      <ul>
+        <li>
+          <strong>bundle-barrel-imports</strong> → LCP, FCP, TTI, Bundle size
+          (전환 완료)
+        </li>
+        <li>
+          <strong>client-localstorage-schema</strong> → TBT, INP (스키마
+          버전·최소 필드 권장)
+        </li>
+        <li>
+          <strong>rendering-conditional-render</strong> → 버그 방지(0 렌더 등)
+        </li>
+        <li>
+          <strong>rerender-transitions</strong> → INP, TBT (비긴급 업데이트에
+          startTransition 검토)
+        </li>
+        <li>
+          <strong>client-passive-event-listeners</strong> (usePreserveGridScroll
+          등) → INP, TBT
+        </li>
+        <li>
+          <strong>rendering-content-visibility</strong> → LCP, TBT (긴 목록
+          뷰포트 밖 렌더 감소)
+        </li>
+      </ul>
+      <p>
+        <strong>측정:</strong> <code>npm run build</code> 후 빌드 산출물 크기
+        확인 · Chrome DevTools Lighthouse(Performance) ·
+        <code>web-vitals</code> 연동 시 LCP/INP/CLS 수집.
+      </p>
+    </section>
+
+    <section id="cat1">
+      <h2>1. Eliminating Waterfalls (CRITICAL)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>규칙</th>
+            <th>상태</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>async-parallel</code></td>
+            <td><span class="badge badge-ok">적합</span></td>
+            <td>
+              독립 비동기 작업에 <code>Promise.all</code> 사용 (<span
+                class="file"
+                >useValidateValues.ts</span
+              >)
+            </td>
+          </tr>
+          <tr>
+            <td><code>async-suspense-boundaries</code></td>
+            <td><span class="badge badge-ok">적합</span></td>
+            <td>
+              <span class="file">App.tsx</span>,
+              <span class="file">LoginRoutes.tsx</span>에서 라우트에
+              <code>Suspense</code> +
+              <code>fallback={SuspenseProgress}</code> 적용
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>async-defer-await</code> / <code>async-dependencies</code>
+            </td>
+            <td><span class="badge badge-na">N/A</span></td>
+            <td>
+              추가로 순차 await 패턴이 많은 훅/API 레이어는 필요 시 샘플 검토
+              권장
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="cat2">
+      <h2>2. Bundle Size Optimization (CRITICAL)</h2>
+      <h3>
+        <span class="badge badge-ok">적합 (전환 완료)</span>
+        bundle-barrel-imports
+      </h3>
+      <p>
+        전 프로젝트 barrel 임포트(<code>@mui/material</code>,
+        <code>@mui/icons-material</code>, <code>.../index</code>) 없음. 직접
+        경로 임포트 사용. 번들 크기·빌드 시간·콜드 스타트 개선 효과 기대.
+      </p>
+
+      <h3><span class="badge badge-ok">적합</span> bundle-dynamic-imports</h3>
+      <p>
+        <span class="file">App.tsx</span>,
+        <span class="file">LoginRoutes.tsx</span>에서 <code>lazy()</code>로
+        ClientRoutesWithAuth, LoginRoutes, LoginPage, RegisterPage 지연 로딩
+        사용.
+      </p>
+    </section>
+
+    <section id="cat3">
+      <h2>3. Server-Side Performance (HIGH)</h2>
+      <p>
+        이 프로젝트는 Vite 기반 SPA이므로 RSC/서버 액션·React.cache()·LRU 등
+        서버 규칙은 <span class="badge badge-na">해당 없음</span>. API 라우트를
+        별도 Node 서버로 둘 경우 해당 서버 코드에 <code>async-api-routes</code>,
+        <code>server-*</code> 규칙 적용을 권장합니다.
+      </p>
+    </section>
+
+    <section id="cat4">
+      <h2>4. Client-Side Data Fetching (MEDIUM-HIGH)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>규칙</th>
+            <th>상태</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>client-swr-dedup</code></td>
+            <td><span class="badge badge-ok">적합</span></td>
+            <td>
+              TanStack React Query(<code>useQuery</code> /
+              <code>useMutation</code>) 사용으로 요청 디듀플·캐싱·재검증 효과
+              확보 (120+ 쿼리/뮤테이션 파일)
+            </td>
+          </tr>
+          <tr>
+            <td><code>client-event-listeners</code></td>
+            <td><span class="badge badge-medium">일부 개선</span></td>
+            <td>
+              RecipesDataGrid, RecipeLotsDataGrid, RecipeJobsDataGrid는 스크롤에
+              <code>{ passive: true }</code> 사용.
+              <span class="file">usePreserveGridScroll.ts</span>의
+              <code>addEventListener("scroll", onScroll)</code>에는 passive
+              미지정 — <code>passive: true</code> 권장
+            </td>
+          </tr>
+          <tr>
+            <td><code>client-passive-event-listeners</code></td>
+            <td><span class="badge badge-ok">일부 적합</span></td>
+            <td>
+              스크롤 리스너에 passive 옵션 사용한 곳 3곳(RecipesDataGrid,
+              RecipeLotsDataGrid, RecipeJobsDataGrid). usePreserveGridScroll 등
+              나머지 scroll 리스너 보완 권장
+            </td>
+          </tr>
+          <tr>
+            <td><code>client-localstorage-schema</code></td>
+            <td><span class="badge badge-high">권장</span></td>
+            <td>
+              <span class="file">useLocalStorage.ts</span> 및 다수 파일에서
+              <code>localStorage</code> 직접 사용. 스키마 버전·최소 필드
+              저장으로 마이그레이션·호환성 관리 권장
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="cat5">
+      <h2>5. Re-render Optimization (MEDIUM)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>규칙</th>
+            <th>상태</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>rerender-memo</code></td>
+            <td><span class="badge badge-ok">일부 적용</span></td>
+            <td>
+              <span class="file">LeftSearchToolbar.tsx</span>,
+              <span class="file">SideSubNav.tsx</span> (NavItem),
+              <span class="file">RightToolbar.tsx</span>
+              (RightToolbarSpacer)에서 <code>memo</code> 사용
+            </td>
+          </tr>
+          <tr>
+            <td><code>rerender-lazy-state-init</code></td>
+            <td><span class="badge badge-ok">적합</span></td>
+            <td>
+              <span class="file">useLocalStorage.ts</span>에서
+              <code>useState(() => readValue())</code>로 초기값 지연 계산
+            </td>
+          </tr>
+          <tr>
+            <td><code>rerender-transitions</code></td>
+            <td><span class="badge badge-high">미사용</span></td>
+            <td>
+              <code>startTransition</code> /
+              <code>useTransition</code> 미사용(앱 코드 기준). 리스트 필터·탭
+              전환 등 비긴급 UI 업데이트에 도입 검토 권장
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="cat6">
+      <h2>6. Rendering Performance (MEDIUM)</h2>
+      <h3>
+        <span class="badge badge-high">권장</span> rendering-conditional-render
+      </h3>
+      <p>
+        숫자/연산 결과를 조건으로 쓸 때
+        <code>{ value && &lt;Component /&gt;}</code>는
+        <code>value === 0</code>이면 <code>0</code>을 렌더할 수 있습니다. 명시적
+        삼항 연산자 권장.
+      </p>
+      <ul>
+        <li>
+          DieOffsetDataGrid, DieOffsetRegenerateDialog, PscSettingsDataGrid,
+          VersionHistoryTimeline, DieOffsetVersionHistoryTimeline,
+          BlindSettingVersionHistoryTimeline, AccountMenu, MessageDialog,
+          SelectedLotsDataGrid, RegenerateCondition 등 다수 파일에서
+          <code>{ condition && (...) }</code> 패턴 사용 — 조건이 숫자이거나
+          falsy 렌더가 문제될 수 있는 경우
+          <code>{ condition ? &lt;...&gt; : null }</code>로 변경 권장
+        </li>
+      </ul>
+
+      <h3>
+        <span class="badge badge-medium">권장</span>
+        rendering-content-visibility
+      </h3>
+      <p>
+        긴 목록(DataGrid, 트리 등)에 <code>content-visibility: auto</code> 적용
+        시 뷰포트 밖 영역 렌더 비용 절감. 현재 미사용. MUI DataGrid 컨테이너
+        또는 가상화된 행 컨테이너에 적용 검토.
+      </p>
+
+      <h3>기타</h3>
+      <p>
+        SVG 애니메이션·정밀도·hydration 관련 규칙은 해당 컴포넌트가 있을 때 별도
+        검토. 정적 JSX 호이스팅은 큰 컴포넌트에서 필요 시 적용.
+      </p>
+    </section>
+
+    <section id="cat7">
+      <h2>7. JavaScript Performance (LOW-MEDIUM)</h2>
+      <p>
+        반복 lookup은 Map/Set 사용, 루프 내 정규식/무거운 연산은 루프 밖으로
+        이동 등은 코드 리뷰 시 점진 적용 권장. 이번 검토에서는 별도 샘플 미수집.
+      </p>
+    </section>
+
+    <section id="cat8">
+      <h2>8. Advanced Patterns (LOW)</h2>
+      <p>
+        이벤트 핸들러 ref·useLatest·초기화 1회 패턴은 성능 이슈가 확인되는
+        컴포넌트에서 필요 시 도입.
+      </p>
+    </section>
+
+    <section id="actions">
+      <h2>우선순위별 액션 아이템</h2>
+      <ol>
+        <li>
+          <strong>CRITICAL</strong> — barrel 임포트 제거
+          <strong>(완료)</strong>.
+        </li>
+        <li>
+          <strong>HIGH</strong> — localStorage 스키마 버전·최소 데이터 정책 수립
+          및 useLocalStorage 반영.
+        </li>
+        <li>
+          <strong>MEDIUM</strong> — 숫자/불리언 조건 렌더 시
+          <code>&&</code> 대신 삼항 연산자 사용; 긴 리스트에
+          <code>content-visibility</code> 검토; 비긴급 업데이트에
+          <code>startTransition</code>/<code>useTransition</code> 검토.
+        </li>
+        <li>
+          <strong>LOW</strong> — usePreserveGridScroll 스크롤 리스너에
+          <code>passive: true</code> 추가; 필요 시 rerender/js 규칙 점진 적용.
+        </li>
+      </ol>
+    </section>
+
+    <section id="ref">
+      <h2>참고</h2>
+      <p>
+        기준: Vercel React Best Practices (Eliminating Waterfalls, Bundle Size,
+        Server-Side, Client-Side Data Fetching, Re-render, Rendering, JS,
+        Advanced). 프로젝트는 Vite + React 18 + TanStack React Query + MUI
+        기반이므로 Next.js 전용 규칙(예: optimizePackageImports, RSC)은 제외하고
+        적용 가능한 항목만 검토했습니다.
+      </p>
+      <p>
+        규칙 상세는 스킬 <code>vercel-react-best-practices</code> 및 개별 rule
+        파일(예: <code>rules/async-parallel.md</code>,
+        <code>rules/bundle-barrel-imports.md</code>)을 참고하세요.
+      </p>
+      <h3>문서 표시 규칙</h3>
+      <p>
+        본 성능 검토 웹 문서는 <strong>라이트 모드</strong>를 기본으로 합니다.
+        스킬 규칙에 따라 생성·갱신 시 다크 모드가 아닌 라이트 테마 색상(bg,
+        surface, border, text 등)을 사용합니다.
+      </p>
+    </section>
+
+    <section id="changelog">
+      <h2>변경 이력</h2>
+      <p class="meta">
+        개선 시 <code>docs/performance-audit/improvement-log.md</code>에 기록한
+        뒤 <code>npm run update-performance-report</code> 실행 시 이 섹션에
+        반영됩니다.
+      </p>
+      <ul>
+        <li>
+          <strong>2025-02-26</strong> — 스킬 기준 목차(목차·요약·성능 지표·1~8
+          카테고리·액션·참고·변경 이력)로 검토 문서 재구성.
+        </li>
+        <li>
+          <strong>2025-02-26</strong> — 다크 모드에서 라이트 모드로 전환. 문서
+          표시 규칙(라이트 모드 기본)을 참고 섹션 및 스킬에 반영.
+        </li>
+      </ul>
+    </section>
+  </body>
+</html>

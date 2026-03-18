@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>SampleApi.Benchmarks.DataParsingBenchmark-20260318-223819</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.13.12, Windows 11 (10.0.26200.8037)
+AMD Ryzen 5 5600, 1 CPU, 12 logical and 6 physical cores
+.NET SDK 9.0.308
+  [Host]     : .NET 6.0.36 (6.0.3624.51421), X64 RyuJIT AVX2
+  DefaultJob : .NET 6.0.36 (6.0.3624.51421), X64 RyuJIT AVX2
+</code></pre>
+<pre><code></code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>RecordCount</th><th>Mean  </th><th>Error</th><th>StdDev</th><th>Median</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Gen1</th><th>Allocated</th><th>Alloc Ratio</th>
+</tr>
+</thead><tbody><tr><td>Parse_Fast</td><td>50</td><td>21.538 &mu;s</td><td>0.4063 &mu;s</td><td>0.3801 &mu;s</td><td>21.568 &mu;s</td><td>1.00</td><td>0.00</td><td>0.3357</td><td>-</td><td>5.84 KB</td><td>1.00</td>
+</tr><tr><td>Parse_Slow</td><td>50</td><td>272.700 &mu;s</td><td>4.9543 &mu;s</td><td>4.6343 &mu;s</td><td>272.260 &mu;s</td><td>12.67</td><td>0.33</td><td>3.4180</td><td>-</td><td>55.85 KB</td><td>9.56</td>
+</tr><tr><td>ToCsv_Fast</td><td>50</td><td>7.267 &mu;s</td><td>0.1433 &mu;s</td><td>0.2355 &mu;s</td><td>7.202 &mu;s</td><td>0.34</td><td>0.01</td><td>0.9079</td><td>0.0153</td><td>14.96 KB</td><td>2.56</td>
+</tr><tr><td>ToCsv_Slow</td><td>50</td><td>14.827 &mu;s</td><td>0.2824 &mu;s</td><td>0.3865 &mu;s</td><td>14.770 &mu;s</td><td>0.69</td><td>0.02</td><td>7.9193</td><td>0.0916</td><td>129.55 KB</td><td>22.17</td>
+</tr><tr><td>Parse_Fast</td><td>500</td><td>223.261 &mu;s</td><td>3.5882 &mu;s</td><td>3.5241 &mu;s</td><td>222.495 &mu;s</td><td>1.00</td><td>0.00</td><td>2.9297</td><td>0.2441</td><td>51.59 KB</td><td>1.00</td>
+</tr><tr><td>Parse_Slow</td><td>500</td><td>2,827.658 &mu;s</td><td>56.3476 &mu;s</td><td>130.5940 &mu;s</td><td>2,783.106 &mu;s</td><td>12.91</td><td>0.60</td><td>31.2500</td><td>7.8125</td><td>551.18 KB</td><td>10.68</td>
+</tr><tr><td>ToCsv_Fast</td><td>500</td><td>68.621 &mu;s</td><td>1.2711 &mu;s</td><td>1.2484 &mu;s</td><td>68.618 &mu;s</td><td>0.31</td><td>0.01</td><td>9.0332</td><td>1.4648</td><td>148.38 KB</td><td>2.88</td>
+</tr><tr><td>ToCsv_Slow</td><td>500</td><td>564.816 &mu;s</td><td>17.1864 &mu;s</td><td>49.8609 &mu;s</td><td>552.299 &mu;s</td><td>2.71</td><td>0.12</td><td>706.0547</td><td>71.2891</td><td>11569.35 KB</td><td>224.27</td>
+</tr></tbody></table>
+</body>
+</html>
