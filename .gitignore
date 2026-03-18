@@ -1,0 +1,31 @@
+# .NET build outputs
+**/bin/
+**/obj/
+
+# BenchmarkDotNet artifacts
+**/BenchmarkDotNet.Artifacts/
+
+# IDE / Editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Environment / Secrets
+.env
+*.local
+
+# NuGet
+*.nupkg
+packages/
+
+# Test results
+**/TestResults/
+**/coverage/
