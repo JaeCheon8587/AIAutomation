@@ -1,0 +1,3077 @@
+{
+  "collection": {
+    "_": {
+      "postman_id": "sample-api-collection"
+    },
+    "item": [
+      {
+        "id": "dc1aa9ac-8824-4d48-bf65-81b7df4dae98",
+        "name": "Health Check",
+        "request": {
+          "url": {
+            "path": [
+              "health"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "545469d5-aba9-4311-b2a1-0a57f123029b",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('Health status is Healthy', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json.status).to.eql('Healthy');",
+                "});"
+              ],
+              "_lastExecutionId": "994b3f16-887d-4987-8da3-992cc30bbad8"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b4ec4b2d-ed88-4ac2-a802-82652adba45f",
+        "name": "Monitoring - Get Device Status (Existing)",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "monitoring",
+              "status",
+              "DEV-001"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "808386d1-c2be-425c-b446-4010acbac6e3",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('Response has correct schema', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json).to.have.property('deviceId');",
+                "    pm.expect(json).to.have.property('status');",
+                "    pm.expect(json.deviceId).to.eql('DEV-001');",
+                "    pm.expect(json.status).to.eql('Online');",
+                "});"
+              ],
+              "_lastExecutionId": "2fefd599-f659-428b-934a-229e76d8fd23"
+            }
+          }
+        ]
+      },
+      {
+        "id": "70363f30-e59a-43c6-ac73-7c41a8522c42",
+        "name": "Monitoring - Get Device Status (Unknown)",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "monitoring",
+              "status",
+              "DEV-999"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "417cf59f-a8e6-4e49-8979-970f669a4b4f",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Unknown device returns Unknown status', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json.status).to.eql('Unknown');",
+                "});"
+              ],
+              "_lastExecutionId": "a837c7cd-7f87-4665-9677-2ea0af0cd262"
+            }
+          }
+        ]
+      },
+      {
+        "id": "e26d6e7e-a275-4aff-a7ce-358404e2e7c7",
+        "name": "Monitoring - Aggregate Status",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "monitoring",
+              "aggregate"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[\"Online\", \"Offline\", \"Online\", \"Warning\", \"Online\", \"Offline\"]"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "22f835ff-9ba8-423a-9a6b-ba8f98f48260",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('Aggregation results are correct', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json.Online || json.online).to.eql(3);",
+                "    pm.expect(json.Offline || json.offline).to.eql(2);",
+                "    pm.expect(json.Warning || json.warning).to.eql(1);",
+                "});"
+              ],
+              "_lastExecutionId": "e255110c-e535-4ef7-b25d-6e5e95fc247d"
+            }
+          }
+        ]
+      },
+      {
+        "id": "12768ae1-60e2-4a22-9c2e-8d0d3c705300",
+        "name": "Data - Parse Sensor Data",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "data",
+              "parse"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "1715be19-d295-4830-8723-347f3a26a3c1",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('Parsed 2 sensor readings', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json).to.be.an('array');",
+                "    pm.expect(json.length).to.eql(2);",
+                "    pm.expect(json[0].sensorId).to.eql('S-001');",
+                "    pm.expect(json[0].value).to.eql(23.5);",
+                "});"
+              ],
+              "_lastExecutionId": "c808687c-968c-441e-b5f6-17e84038dd10"
+            }
+          }
+        ]
+      },
+      {
+        "id": "8c8445d1-962f-4428-b65f-c2eede58cc1e",
+        "name": "Data - Convert to CSV",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "data",
+              "csv"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "ebff4e05-bda1-4e5e-9f1f-827d4ce99e6d",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('CSV has correct header', function () {",
+                "    pm.expect(pm.response.text()).to.include('SensorId,Value,Timestamp');",
+                "});",
+                "pm.test('CSV has data rows', function () {",
+                "    var lines = pm.response.text().trim().split('\\n');",
+                "    pm.expect(lines.length).to.be.above(1);",
+                "});"
+              ],
+              "_lastExecutionId": "5d78447f-10a9-4000-90cf-01df78c64e45"
+            }
+          }
+        ]
+      },
+      {
+        "id": "4dc5f737-cfa2-4622-a194-399be4bc8cfc",
+        "name": "Publish - Serialize Message",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "publish",
+              "serialize"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"AlertId\":\"ALERT-001\",\"DeviceId\":\"DEV-042\",\"Priority\":\"High\",\"Message\":\"Temperature exceeded\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{\"zone\":\"A1\"}}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "c9386ece-2a76-40e6-b2a0-06ce3e9c27d4",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('Response has serialization info', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json).to.have.property('sizeBytes');",
+                "    pm.expect(json).to.have.property('base64');",
+                "    pm.expect(json.sizeBytes).to.be.above(0);",
+                "});"
+              ],
+              "_lastExecutionId": "c134d46d-f998-4c8c-8249-9cf756abc45b"
+            }
+          }
+        ]
+      },
+      {
+        "id": "fcaa93c3-9075-4fb6-aff6-08467e3cd6aa",
+        "name": "Publish - Batch Serialize",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "publish",
+              "batch"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"High\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}}]"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "9f3e660c-83b2-4d95-a730-66ed13b6c648",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('Batch processed 2 messages', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json.count).to.eql(2);",
+                "    pm.expect(json.totalBytes).to.be.above(0);",
+                "});"
+              ],
+              "_lastExecutionId": "a625ab4b-def6-4450-bc61-2a349d378a27"
+            }
+          }
+        ]
+      },
+      {
+        "id": "8c617643-7537-4864-8567-8932cdde9cbb",
+        "name": "Publish - Filter By Priority",
+        "request": {
+          "url": {
+            "path": [
+              "api",
+              "publish",
+              "filter"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"Messages\":[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"Critical\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}},{\"AlertId\":\"A-003\",\"DeviceId\":\"D-003\",\"Priority\":\"Critical\",\"Message\":\"Msg3\",\"Timestamp\":\"2024-06-15T12:02:00Z\",\"Tags\":{}}],\"AllowedPriorities\":[\"Critical\"]}"
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "768ab00c-2ffb-4bfb-89f9-0a557942e624",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test('Status code is 200', function () {",
+                "    pm.response.to.have.status(200);",
+                "});",
+                "pm.test('Response time is acceptable', function () {",
+                "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                "});",
+                "pm.test('Filter returns correct count', function () {",
+                "    var json = pm.response.json();",
+                "    pm.expect(json.totalInput).to.eql(3);",
+                "    pm.expect(json.filteredCount).to.eql(2);",
+                "});",
+                "pm.test('All filtered messages have correct priority', function () {",
+                "    var json = pm.response.json();",
+                "    json.messages.forEach(function(msg) {",
+                "        pm.expect(msg.priority).to.eql('Critical');",
+                "    });",
+                "});"
+              ],
+              "_lastExecutionId": "ade62f96-3240-4092-ac6e-33a08208c112"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [],
+    "info": {
+      "_postman_id": "sample-api-collection",
+      "name": "SampleApi Test Collection",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    }
+  },
+  "environment": {
+    "id": "local-env",
+    "name": "Local Environment",
+    "values": [
+      {
+        "type": "any",
+        "value": "http://localhost:5000",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "500",
+        "key": "maxResponseTimeMs"
+      }
+    ]
+  },
+  "globals": {
+    "id": "d8b066cb-dc55-429d-baa6-3eafcc6c51cb",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 28,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 9,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 7.666666666666667,
+      "responseMin": 4,
+      "responseMax": 23,
+      "responseSd": 5.811865258054232,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1774060349736,
+      "completed": 1774060350403
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 9,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "55025801-a779-4dd5-acd3-4247d244f2c8",
+          "httpRequestId": "66dedbb4-f4dd-4861-b06b-9a531eeb23cb"
+        },
+        "item": {
+          "id": "dc1aa9ac-8824-4d48-bf65-81b7df4dae98",
+          "name": "Health Check",
+          "request": {
+            "url": {
+              "path": [
+                "health"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "545469d5-aba9-4311-b2a1-0a57f123029b",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('Health status is Healthy', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.status).to.eql('Healthy');",
+                  "});"
+                ],
+                "_lastExecutionId": "994b3f16-887d-4987-8da3-992cc30bbad8"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "health"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "3e7ce14a-5d98-4d73-9574-cd8ef858c59a",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "22d8fb2b-b90e-4523-b956-8f0f6488a952",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:29 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              72,
+              101,
+              97,
+              108,
+              116,
+              104,
+              121,
+              34,
+              44,
+              34,
+              116,
+              105,
+              109,
+              101,
+              115,
+              116,
+              97,
+              109,
+              112,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              54,
+              45,
+              48,
+              51,
+              45,
+              50,
+              49,
+              84,
+              48,
+              50,
+              58,
+              51,
+              50,
+              58,
+              50,
+              57,
+              46,
+              56,
+              49,
+              51,
+              50,
+              54,
+              50,
+              54,
+              90,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 23,
+          "responseSize": 63
+        },
+        "id": "dc1aa9ac-8824-4d48-bf65-81b7df4dae98",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "Health status is Healthy",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "757e3956-2088-4b24-bc4a-d9f314122ba8",
+          "length": 9,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "c1e533a9-97a1-4c7e-a25a-ccc6770e1006"
+        },
+        "item": {
+          "id": "b4ec4b2d-ed88-4ac2-a802-82652adba45f",
+          "name": "Monitoring - Get Device Status (Existing)",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "monitoring",
+                "status",
+                "DEV-001"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "808386d1-c2be-425c-b446-4010acbac6e3",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('Response has correct schema', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('deviceId');",
+                  "    pm.expect(json).to.have.property('status');",
+                  "    pm.expect(json.deviceId).to.eql('DEV-001');",
+                  "    pm.expect(json.status).to.eql('Online');",
+                  "});"
+                ],
+                "_lastExecutionId": "2fefd599-f659-428b-934a-229e76d8fd23"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "monitoring",
+              "status",
+              "DEV-001"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "efc6d8b0-5182-410e-946d-480f1b972c25",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "2c1ee6e7-408e-4036-b83d-e95a9efe7a07",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:29 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              100,
+              101,
+              118,
+              105,
+              99,
+              101,
+              73,
+              100,
+              34,
+              58,
+              34,
+              68,
+              69,
+              86,
+              45,
+              48,
+              48,
+              49,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              79,
+              110,
+              108,
+              105,
+              110,
+              101,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 40
+        },
+        "id": "b4ec4b2d-ed88-4ac2-a802-82652adba45f",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "Response has correct schema",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "415c3437-ea1a-4e7f-bb39-bcaacc899d2e",
+          "length": 9,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "5760138e-bdf4-4939-9e0e-911d6d99df5e"
+        },
+        "item": {
+          "id": "70363f30-e59a-43c6-ac73-7c41a8522c42",
+          "name": "Monitoring - Get Device Status (Unknown)",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "monitoring",
+                "status",
+                "DEV-999"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "417cf59f-a8e6-4e49-8979-970f669a4b4f",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Unknown device returns Unknown status', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.status).to.eql('Unknown');",
+                  "});"
+                ],
+                "_lastExecutionId": "a837c7cd-7f87-4665-9677-2ea0af0cd262"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "monitoring",
+              "status",
+              "DEV-999"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "6b5384df-9bbd-4a63-bf52-cd00265eefd2",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "5fa7262f-1253-48f5-ad3b-8f711d4c17da",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:29 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              100,
+              101,
+              118,
+              105,
+              99,
+              101,
+              73,
+              100,
+              34,
+              58,
+              34,
+              68,
+              69,
+              86,
+              45,
+              57,
+              57,
+              57,
+              34,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              85,
+              110,
+              107,
+              110,
+              111,
+              119,
+              110,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 4,
+          "responseSize": 41
+        },
+        "id": "70363f30-e59a-43c6-ac73-7c41a8522c42",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Unknown device returns Unknown status",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "40dfaf86-b231-44be-833c-900e348450e1",
+          "length": 9,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "6d4d755e-81ed-443e-987f-df0ddf1a9241"
+        },
+        "item": {
+          "id": "e26d6e7e-a275-4aff-a7ce-358404e2e7c7",
+          "name": "Monitoring - Aggregate Status",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "monitoring",
+                "aggregate"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "[\"Online\", \"Offline\", \"Online\", \"Warning\", \"Online\", \"Offline\"]"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "22f835ff-9ba8-423a-9a6b-ba8f98f48260",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('Aggregation results are correct', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.Online || json.online).to.eql(3);",
+                  "    pm.expect(json.Offline || json.offline).to.eql(2);",
+                  "    pm.expect(json.Warning || json.warning).to.eql(1);",
+                  "});"
+                ],
+                "_lastExecutionId": "e255110c-e535-4ef7-b25d-6e5e95fc247d"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "monitoring",
+              "aggregate"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "4c30fb74-904e-4146-a7a3-155f33f7603c",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "63",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[\"Online\", \"Offline\", \"Online\", \"Warning\", \"Online\", \"Offline\"]"
+          }
+        },
+        "response": {
+          "id": "6ad98f87-f2f1-4564-adbf-ea3bcddda8dd",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:29 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              79,
+              110,
+              108,
+              105,
+              110,
+              101,
+              34,
+              58,
+              51,
+              44,
+              34,
+              79,
+              102,
+              102,
+              108,
+              105,
+              110,
+              101,
+              34,
+              58,
+              50,
+              44,
+              34,
+              87,
+              97,
+              114,
+              110,
+              105,
+              110,
+              103,
+              34,
+              58,
+              49,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 11,
+          "responseSize": 36
+        },
+        "id": "e26d6e7e-a275-4aff-a7ce-358404e2e7c7",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "Aggregation results are correct",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b8f11e69-f2c9-45cc-9bb1-bf3bd569ef59",
+          "length": 9,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "6fc00148-44ca-4cbd-bcbe-9cb1fd15eea9"
+        },
+        "item": {
+          "id": "12768ae1-60e2-4a22-9c2e-8d0d3c705300",
+          "name": "Data - Parse Sensor Data",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "data",
+                "parse"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1715be19-d295-4830-8723-347f3a26a3c1",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('Parsed 2 sensor readings', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    pm.expect(json.length).to.eql(2);",
+                  "    pm.expect(json[0].sensorId).to.eql('S-001');",
+                  "    pm.expect(json[0].value).to.eql(23.5);",
+                  "});"
+                ],
+                "_lastExecutionId": "c808687c-968c-441e-b5f6-17e84038dd10"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "data",
+              "parse"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "52ab13b6-efb6-4572-840e-a3f317d2c738",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "139",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+          }
+        },
+        "response": {
+          "id": "ec199a29-d93c-4caf-a87a-5ab39fbce27e",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:29 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              115,
+              101,
+              110,
+              115,
+              111,
+              114,
+              73,
+              100,
+              34,
+              58,
+              34,
+              83,
+              45,
+              48,
+              48,
+              49,
+              34,
+              44,
+              34,
+              118,
+              97,
+              108,
+              117,
+              101,
+              34,
+              58,
+              50,
+              51,
+              46,
+              53,
+              44,
+              34,
+              116,
+              105,
+              109,
+              101,
+              115,
+              116,
+              97,
+              109,
+              112,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              52,
+              45,
+              48,
+              49,
+              45,
+              48,
+              49,
+              84,
+              49,
+              48,
+              58,
+              48,
+              48,
+              58,
+              48,
+              48,
+              90,
+              34,
+              125,
+              44,
+              123,
+              34,
+              115,
+              101,
+              110,
+              115,
+              111,
+              114,
+              73,
+              100,
+              34,
+              58,
+              34,
+              83,
+              45,
+              48,
+              48,
+              50,
+              34,
+              44,
+              34,
+              118,
+              97,
+              108,
+              117,
+              101,
+              34,
+              58,
+              54,
+              55,
+              46,
+              56,
+              44,
+              34,
+              116,
+              105,
+              109,
+              101,
+              115,
+              116,
+              97,
+              109,
+              112,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              52,
+              45,
+              48,
+              49,
+              45,
+              48,
+              49,
+              84,
+              49,
+              48,
+              58,
+              48,
+              49,
+              58,
+              48,
+              48,
+              90,
+              34,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 7,
+          "responseSize": 139
+        },
+        "id": "12768ae1-60e2-4a22-9c2e-8d0d3c705300",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "Parsed 2 sensor readings",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "5f335ef3-bcc1-4d4f-adce-0dd5cd4dfdd3",
+          "length": 9,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "d38f385c-2256-4d00-b5f9-7e52575b176f"
+        },
+        "item": {
+          "id": "8c8445d1-962f-4428-b65f-c2eede58cc1e",
+          "name": "Data - Convert to CSV",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "data",
+                "csv"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ebff4e05-bda1-4e5e-9f1f-827d4ce99e6d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('CSV has correct header', function () {",
+                  "    pm.expect(pm.response.text()).to.include('SensorId,Value,Timestamp');",
+                  "});",
+                  "pm.test('CSV has data rows', function () {",
+                  "    var lines = pm.response.text().trim().split('\\n');",
+                  "    pm.expect(lines.length).to.be.above(1);",
+                  "});"
+                ],
+                "_lastExecutionId": "5d78447f-10a9-4000-90cf-01df78c64e45"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "data",
+              "csv"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "d7dc085d-5ddf-4bcd-946e-57164054d436",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "139",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+          }
+        },
+        "response": {
+          "id": "5016b917-01d3-49f4-822b-44e15c6fb5c9",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "108"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/csv"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:29 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              83,
+              101,
+              110,
+              115,
+              111,
+              114,
+              73,
+              100,
+              44,
+              86,
+              97,
+              108,
+              117,
+              101,
+              44,
+              84,
+              105,
+              109,
+              101,
+              115,
+              116,
+              97,
+              109,
+              112,
+              13,
+              10,
+              83,
+              45,
+              48,
+              48,
+              49,
+              44,
+              50,
+              51,
+              46,
+              53,
+              44,
+              50,
+              48,
+              50,
+              52,
+              45,
+              48,
+              49,
+              45,
+              48,
+              49,
+              84,
+              49,
+              48,
+              58,
+              48,
+              48,
+              58,
+              48,
+              48,
+              46,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              90,
+              13,
+              10,
+              83,
+              45,
+              48,
+              48,
+              50,
+              44,
+              54,
+              55,
+              46,
+              56,
+              44,
+              50,
+              48,
+              50,
+              52,
+              45,
+              48,
+              49,
+              45,
+              48,
+              49,
+              84,
+              49,
+              48,
+              58,
+              48,
+              49,
+              58,
+              48,
+              48,
+              46,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              90,
+              13,
+              10
+            ]
+          },
+          "cookie": [],
+          "responseTime": 4,
+          "responseSize": 108
+        },
+        "id": "8c8445d1-962f-4428-b65f-c2eede58cc1e",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "CSV has correct header",
+            "skipped": false
+          },
+          {
+            "assertion": "CSV has data rows",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b067b460-b185-4a03-a892-1df9c548108d",
+          "length": 9,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "f3379b5d-3da8-4821-a383-0f4c02cac27a"
+        },
+        "item": {
+          "id": "4dc5f737-cfa2-4622-a194-399be4bc8cfc",
+          "name": "Publish - Serialize Message",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "publish",
+                "serialize"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"AlertId\":\"ALERT-001\",\"DeviceId\":\"DEV-042\",\"Priority\":\"High\",\"Message\":\"Temperature exceeded\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{\"zone\":\"A1\"}}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c9386ece-2a76-40e6-b2a0-06ce3e9c27d4",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('Response has serialization info', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('sizeBytes');",
+                  "    pm.expect(json).to.have.property('base64');",
+                  "    pm.expect(json.sizeBytes).to.be.above(0);",
+                  "});"
+                ],
+                "_lastExecutionId": "c134d46d-f998-4c8c-8249-9cf756abc45b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "publish",
+              "serialize"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "9be1eba4-cdee-4214-9066-ad28cea55457",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "151",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"AlertId\":\"ALERT-001\",\"DeviceId\":\"DEV-042\",\"Priority\":\"High\",\"Message\":\"Temperature exceeded\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{\"zone\":\"A1\"}}"
+          }
+        },
+        "response": {
+          "id": "788c8098-f4a2-481a-bbda-c4d168357b7c",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:29 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              115,
+              105,
+              122,
+              101,
+              66,
+              121,
+              116,
+              101,
+              115,
+              34,
+              58,
+              49,
+              53,
+              49,
+              44,
+              34,
+              98,
+              97,
+              115,
+              101,
+              54,
+              52,
+              34,
+              58,
+              34,
+              101,
+              121,
+              74,
+              66,
+              98,
+              71,
+              86,
+              121,
+              100,
+              69,
+              108,
+              107,
+              73,
+              106,
+              111,
+              105,
+              81,
+              85,
+              120,
+              70,
+              85,
+              108,
+              81,
+              116,
+              77,
+              68,
+              65,
+              120,
+              73,
+              105,
+              119,
+              105,
+              82,
+              71,
+              86,
+              50,
+              97,
+              87,
+              78,
+              108,
+              83,
+              87,
+              81,
+              105,
+              79,
+              105,
+              74,
+              69,
+              82,
+              86,
+              89,
+              116,
+              77,
+              68,
+              81,
+              121,
+              73,
+              105,
+              119,
+              105,
+              85,
+              72,
+              74,
+              112,
+              98,
+              51,
+              74,
+              112,
+              100,
+              72,
+              107,
+              105,
+              79,
+              105,
+              74,
+              73,
+              97,
+              87,
+              100,
+              111,
+              73,
+              105,
+              119,
+              105,
+              84,
+              87,
+              86,
+              122,
+              99,
+              50,
+              70,
+              110,
+              90,
+              83,
+              73,
+              54,
+              73,
+              108,
+              82,
+              108,
+              98,
+              88,
+              66,
+              108,
+              99,
+              109,
+              70,
+              48,
+              100,
+              88,
+              74,
+              108,
+              73,
+              71,
+              86,
+              52,
+              89,
+              50,
+              86,
+              108,
+              90,
+              71,
+              86,
+              107,
+              73,
+              105,
+              119,
+              105,
+              86,
+              71,
+              108,
+              116,
+              90,
+              88,
+              78,
+              48,
+              89,
+              87,
+              49,
+              119,
+              73,
+              106,
+              111,
+              105,
+              77,
+              106,
+              65,
+              121,
+              78,
+              67,
+              48,
+              119,
+              78,
+              105,
+              48,
+              120,
+              78,
+              86,
+              81,
+              120,
+              77,
+              106,
+              111,
+              119,
+              77,
+              68,
+              111,
+              119,
+              77,
+              70,
+              111,
+              105,
+              76,
+              67,
+              74,
+              85,
+              89,
+              87,
+              100,
+              122,
+              73,
+              106,
+              112,
+              55,
+              73,
+              110,
+              112,
+              118,
+              98,
+              109,
+              85,
+              105,
+              79,
+              105,
+              74,
+              66,
+              77,
+              83,
+              74,
+              57,
+              102,
+              81,
+              61,
+              61,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 5,
+          "responseSize": 233
+        },
+        "id": "4dc5f737-cfa2-4622-a194-399be4bc8cfc",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "Response has serialization info",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "60a934e2-7594-44b5-8f6d-3b451d034c0a",
+          "length": 9,
+          "cycles": 1,
+          "position": 7,
+          "iteration": 0,
+          "httpRequestId": "daee3d8f-57e5-448d-96f4-ddd3196e217a"
+        },
+        "item": {
+          "id": "fcaa93c3-9075-4fb6-aff6-08467e3cd6aa",
+          "name": "Publish - Batch Serialize",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "publish",
+                "batch"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"High\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}}]"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9f3e660c-83b2-4d95-a730-66ed13b6c648",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('Batch processed 2 messages', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.count).to.eql(2);",
+                  "    pm.expect(json.totalBytes).to.be.above(0);",
+                  "});"
+                ],
+                "_lastExecutionId": "a625ab4b-def6-4450-bc61-2a349d378a27"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "publish",
+              "batch"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "28148aa8-0e55-4589-a06b-fa8e04b8a5f4",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "241",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"High\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}}]"
+          }
+        },
+        "response": {
+          "id": "a36afcde-dd85-4e0d-9e85-d7746caaac2e",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:30 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              99,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              50,
+              44,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              66,
+              121,
+              116,
+              101,
+              115,
+              34,
+              58,
+              50,
+              51,
+              56,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 4,
+          "responseSize": 28
+        },
+        "id": "fcaa93c3-9075-4fb6-aff6-08467e3cd6aa",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "Batch processed 2 messages",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "d9fa3408-6c17-4cde-8bd3-62701b2c31dd",
+          "length": 9,
+          "cycles": 1,
+          "position": 8,
+          "iteration": 0,
+          "httpRequestId": "28dbaace-0f3b-427d-bf88-ed9afef2cc32"
+        },
+        "item": {
+          "id": "8c617643-7537-4864-8567-8932cdde9cbb",
+          "name": "Publish - Filter By Priority",
+          "request": {
+            "url": {
+              "path": [
+                "api",
+                "publish",
+                "filter"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"Messages\":[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"Critical\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}},{\"AlertId\":\"A-003\",\"DeviceId\":\"D-003\",\"Priority\":\"Critical\",\"Message\":\"Msg3\",\"Timestamp\":\"2024-06-15T12:02:00Z\",\"Tags\":{}}],\"AllowedPriorities\":[\"Critical\"]}"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "768ab00c-2ffb-4bfb-89f9-0a557942e624",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is acceptable', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                  "});",
+                  "pm.test('Filter returns correct count', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.totalInput).to.eql(3);",
+                  "    pm.expect(json.filteredCount).to.eql(2);",
+                  "});",
+                  "pm.test('All filtered messages have correct priority', function () {",
+                  "    var json = pm.response.json();",
+                  "    json.messages.forEach(function(msg) {",
+                  "        pm.expect(msg.priority).to.eql('Critical');",
+                  "    });",
+                  "});"
+                ],
+                "_lastExecutionId": "ade62f96-3240-4092-ac6e-33a08208c112"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "5000",
+            "path": [
+              "api",
+              "publish",
+              "filter"
+            ],
+            "host": [
+              "localhost"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "599e16d0-5475-44e4-a552-d5de74f2db40",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "localhost:5000",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "414",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\"Messages\":[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"Critical\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}},{\"AlertId\":\"A-003\",\"DeviceId\":\"D-003\",\"Priority\":\"Critical\",\"Message\":\"Msg3\",\"Timestamp\":\"2024-06-15T12:02:00Z\",\"Tags\":{}}],\"AllowedPriorities\":[\"Critical\"]}"
+          }
+        },
+        "response": {
+          "id": "836702dd-2c3c-4958-a38b-b639003c1611",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Sat, 21 Mar 2026 02:32:30 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "Kestrel"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              73,
+              110,
+              112,
+              117,
+              116,
+              34,
+              58,
+              51,
+              44,
+              34,
+              102,
+              105,
+              108,
+              116,
+              101,
+              114,
+              101,
+              100,
+              67,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              50,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              115,
+              34,
+              58,
+              91,
+              123,
+              34,
+              97,
+              108,
+              101,
+              114,
+              116,
+              73,
+              100,
+              34,
+              58,
+              34,
+              65,
+              45,
+              48,
+              48,
+              49,
+              34,
+              44,
+              34,
+              100,
+              101,
+              118,
+              105,
+              99,
+              101,
+              73,
+              100,
+              34,
+              58,
+              34,
+              68,
+              45,
+              48,
+              48,
+              49,
+              34,
+              44,
+              34,
+              112,
+              114,
+              105,
+              111,
+              114,
+              105,
+              116,
+              121,
+              34,
+              58,
+              34,
+              67,
+              114,
+              105,
+              116,
+              105,
+              99,
+              97,
+              108,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              77,
+              115,
+              103,
+              49,
+              34,
+              44,
+              34,
+              116,
+              105,
+              109,
+              101,
+              115,
+              116,
+              97,
+              109,
+              112,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              52,
+              45,
+              48,
+              54,
+              45,
+              49,
+              53,
+              84,
+              49,
+              50,
+              58,
+              48,
+              48,
+              58,
+              48,
+              48,
+              90,
+              34,
+              44,
+              34,
+              116,
+              97,
+              103,
+              115,
+              34,
+              58,
+              123,
+              125,
+              125,
+              44,
+              123,
+              34,
+              97,
+              108,
+              101,
+              114,
+              116,
+              73,
+              100,
+              34,
+              58,
+              34,
+              65,
+              45,
+              48,
+              48,
+              51,
+              34,
+              44,
+              34,
+              100,
+              101,
+              118,
+              105,
+              99,
+              101,
+              73,
+              100,
+              34,
+              58,
+              34,
+              68,
+              45,
+              48,
+              48,
+              51,
+              34,
+              44,
+              34,
+              112,
+              114,
+              105,
+              111,
+              114,
+              105,
+              116,
+              121,
+              34,
+              58,
+              34,
+              67,
+              114,
+              105,
+              116,
+              105,
+              99,
+              97,
+              108,
+              34,
+              44,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              34,
+              77,
+              115,
+              103,
+              51,
+              34,
+              44,
+              34,
+              116,
+              105,
+              109,
+              101,
+              115,
+              116,
+              97,
+              109,
+              112,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              52,
+              45,
+              48,
+              54,
+              45,
+              49,
+              53,
+              84,
+              49,
+              50,
+              58,
+              48,
+              50,
+              58,
+              48,
+              48,
+              90,
+              34,
+              44,
+              34,
+              116,
+              97,
+              103,
+              115,
+              34,
+              58,
+              123,
+              125,
+              125,
+              93,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 6,
+          "responseSize": 293
+        },
+        "id": "8c617643-7537-4864-8567-8932cdde9cbb",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response time is acceptable",
+            "skipped": false
+          },
+          {
+            "assertion": "Filter returns correct count",
+            "skipped": false
+          },
+          {
+            "assertion": "All filtered messages have correct priority",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 981
+    },
+    "failures": [],
+    "error": null
+  }
+}

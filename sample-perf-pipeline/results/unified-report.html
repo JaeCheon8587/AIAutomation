@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Test &amp; Performance Report</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #171717;
+            --bg-hover: #1a1a1a;
+            --border: #262626;
+            --text-primary: #ededed;
+            --text-secondary: #a1a1a1;
+            --text-muted: #666666;
+            --accent-blue: #3291ff;
+            --accent-green: #50e3c2;
+            --accent-red: #ee5555;
+            --accent-yellow: #f5a623;
+            --accent-purple: #7928ca;
+            --accent-cyan: #79ffe1;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Header */
+        .header { margin-bottom: 32px; }
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .badge-pass { background: rgba(80, 227, 194, 0.1); color: var(--accent-green); border: 1px solid rgba(80, 227, 194, 0.2); }
+        .badge-fail { background: rgba(238, 85, 85, 0.1); color: var(--accent-red); border: 1px solid rgba(238, 85, 85, 0.2); }
+        .badge-warn { background: rgba(245, 166, 35, 0.1); color: var(--accent-yellow); border: 1px solid rgba(245, 166, 35, 0.2); }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* Pipeline Status */
+        .pipeline-status {
+            display: flex;
+            gap: 0;
+            margin-bottom: 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .pipeline-stage {
+            flex: 1;
+            padding: 16px 20px;
+            text-align: center;
+            border-right: 1px solid var(--border);
+            position: relative;
+        }
+        .pipeline-stage:last-child { border-right: none; }
+        .pipeline-stage .stage-name {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .pipeline-stage .stage-status {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .stage-pass .stage-status { color: var(--accent-green); }
+        .stage-fail .stage-status { color: var(--accent-red); }
+        .stage-warn .stage-status { color: var(--accent-yellow); }
+        .stage-skip .stage-status { color: var(--text-muted); }
+        .pipeline-stage::after {
+            content: "→";
+            position: absolute;
+            right: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+            z-index: 1;
+        }
+        .pipeline-stage:last-child::after { content: ""; }
+
+        /* Tabs */
+        .tab-container { margin-bottom: 32px; }
+        .tab-buttons {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-family: var(--font-sans);
+        }
+        .tab-btn:hover { color: var(--text-secondary); }
+        .tab-btn.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-blue);
+        }
+        .tab-btn .tab-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+        .tab-count-fail { background: rgba(238, 85, 85, 0.15); color: var(--accent-red); }
+        .tab-count-warn { background: rgba(245, 166, 35, 0.15); color: var(--accent-yellow); }
+        .tab-count-pass { background: rgba(80, 227, 194, 0.15); color: var(--accent-green); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+        .summary-card:hover { border-color: #404040; }
+        .summary-card .label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+        .summary-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+        .value-total { color: var(--accent-blue); }
+        .value-regression { color: var(--accent-red); }
+        .value-warning { color: var(--accent-yellow); }
+        .value-improvement { color: var(--accent-green); }
+        .value-normal { color: var(--text-secondary); }
+
+        /* Table */
+        .section { margin-bottom: 32px; }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            background: var(--bg-secondary);
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+        }
+        tbody td {
+            padding: 12px 14px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-mono);
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: var(--bg-hover); }
+
+        .method-name { font-weight: 600; font-family: var(--font-sans); color: var(--text-primary); }
+        .param-tag {
+            display: inline-block;
+            background: rgba(50, 145, 255, 0.1);
+            color: var(--accent-blue);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .change-positive { color: var(--accent-red); }
+        .change-negative { color: var(--accent-green); }
+        .change-neutral { color: var(--text-muted); }
+
+        .verdict-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+        }
+        .verdict-regression { background: rgba(238, 85, 85, 0.15); color: var(--accent-red); }
+        .verdict-warning { background: rgba(245, 166, 35, 0.15); color: var(--accent-yellow); }
+        .verdict-improvement { background: rgba(80, 227, 194, 0.15); color: var(--accent-green); }
+        .verdict-normal { background: rgba(102, 102, 102, 0.15); color: var(--text-muted); }
+
+        /* Detail Cards */
+        .detail-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+        .detail-card.regression { border-left: 3px solid var(--accent-red); }
+        .detail-card.warning { border-left: 3px solid var(--accent-yellow); }
+        .detail-card.improvement { border-left: 3px solid var(--accent-green); }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .detail-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .metric { text-align: center; }
+        .metric .metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .metric .metric-value {
+            font-size: 16px;
+            font-weight: 600;
+            font-family: var(--font-mono);
+            margin-top: 2px;
+        }
+        .metric .metric-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Bar chart */
+        .bar-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .bar-label { font-size: 11px; color: var(--text-muted); width: 55px; text-align: right; }
+        .bar-track {
+            flex: 1; height: 6px; background: var(--border);
+            border-radius: 3px; overflow: hidden;
+        }
+        .bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+        .bar-fill.baseline { background: var(--accent-blue); }
+        .bar-fill.current-better { background: var(--accent-green); }
+        .bar-fill.current-worse { background: var(--accent-red); }
+
+        /* AI Analysis */
+        .ai-summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+        .ai-summary-card .section-title {
+            color: var(--accent-purple);
+            margin-bottom: 8px;
+        }
+        .ai-summary-card p { color: var(--text-secondary); font-size: 13px; }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--accent-purple);
+            background: rgba(121, 40, 202, 0.1);
+            border: 1px solid rgba(121, 40, 202, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .ai-explanation, .ai-suggestion {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .ai-explanation .metric-label,
+        .ai-suggestion .metric-label {
+            color: var(--accent-purple);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ai-explanation p, .ai-suggestion p {
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* Coverage */
+        .coverage-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .coverage-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .coverage-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--accent-green);
+            transition: width 0.3s;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .detail-metrics { grid-template-columns: 1fr; }
+            .pipeline-status { flex-direction: column; }
+            .pipeline-stage::after { content: ""; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <span class="header-badge badge-warn">&#9888; WARNING</span>
+            </div>
+            <h1>Unified Test &amp; Performance Report</h1>
+            <div class="subtitle">Generated: 2026-03-21T11:53:09.4959101+09:00 &middot; 3-Stage Pipeline</div>
+        </div>
+
+        <!-- Pipeline Status -->
+        <div class="pipeline-status">
+            <div class="pipeline-stage stage-warn"><div class="stage-name">Stage 1: Unit Test</div><div class="stage-status">&#9888; 1 Warning(s)</div></div><div class="pipeline-stage stage-warn"><div class="stage-name">Stage 2: API Test</div><div class="stage-status">&#9888; 1 Warning(s)</div></div><div class="pipeline-stage stage-pass"><div class="stage-name">Stage 3: Benchmark</div><div class="stage-status">&#10003; PASSED</div></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="showTab('unit')">
+                    Unit Test <span class="tab-count tab-count-warn">1</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('api')">
+                    API Test <span class="tab-count tab-count-warn">1</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('benchmark')">
+                    Benchmark <span class="tab-count tab-count-pass">&#10003;</span>
+                </button>
+            </div>
+
+            <!-- Unit Test Tab -->
+            <div id="tab-unit" class="tab-content active">
+                <div class="summary-grid"><div class="summary-card"><div class="label">Total Tests</div><div class="value value-total">14</div></div><div class="summary-card"><div class="label">Regressions</div><div class="value value-regression">0</div></div><div class="summary-card"><div class="label">Warnings</div><div class="value value-warning">1</div></div><div class="summary-card"><div class="label">Improvements</div><div class="value value-improvement">2</div></div><div class="summary-card"><div class="label">Normal</div><div class="value value-normal">11</div></div></div><div class="section"><div class="section-title">Test Comparison</div><div class="table-container"><table><thead><tr><th>Test Name</th><th>Baseline</th><th>Current</th><th>Duration Change</th><th>Verdict</th></tr></thead><tbody><tr><td><span class="method-name">SampleApi.Tests.PublishServiceTests.FilterByPriority_NoMatch_ReturnEmpty</span></td><td>Passed (0.62ms)</td><td>Passed (0.77ms)</td><td class="change-positive">+24.19%</td><td><span class="verdict-pill verdict-warning">&#9679; Warning</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: "DEV-003", expected: "Warning")</span></td><td>Passed (0.01ms)</td><td>Passed (0ms)</td><td class="change-negative">-100%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.MonitoringServiceTests.AggregateStatus_EmptyArray_ReturnEmpty</span></td><td>Passed (1.01ms)</td><td>Passed (0.71ms)</td><td class="change-negative">-29.7%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.PublishServiceTests.BatchSerialize_FastAndSlow_ReturnSameResults</span></td><td>Passed (2.74ms)</td><td>Passed (2.73ms)</td><td class="change-negative">-0.36%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.DataParsingServiceTests.ParseSensorData_CorrectValues</span></td><td>Passed (0.39ms)</td><td>Passed (0.39ms)</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.PublishServiceTests.SerializeMessage_FastAndSlow_ReturnSameBytes</span></td><td>Passed (20.57ms)</td><td>Passed (17.98ms)</td><td class="change-negative">-12.59%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.DataParsingServiceTests.ParseSensorData_FastAndSlow_ReturnSameResult</span></td><td>Passed (144ms)</td><td>Passed (140.3ms)</td><td class="change-negative">-2.57%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.DataParsingServiceTests.ConvertToCsv_FastAndSlow_ReturnSameContent</span></td><td>Passed (2.5ms)</td><td>Passed (2.45ms)</td><td class="change-negative">-2%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.PublishServiceTests.FilterByPriority_FastAndSlow_ReturnSameResults</span></td><td>Passed (3.92ms)</td><td>Passed (3.93ms)</td><td class="change-positive">+0.26%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.DataParsingServiceTests.ConvertToCsv_HasCorrectHeader</span></td><td>Passed (0.38ms)</td><td>Passed (0.37ms)</td><td class="change-negative">-2.63%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: "DEV-002", expected: "Offline")</span></td><td>Passed (0ms)</td><td>Passed (0.01ms)</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: "DEV-999", expected: "Unknown")</span></td><td>Passed (0.01ms)</td><td>Passed (0.01ms)</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.MonitoringServiceTests.AggregateStatus_FastAndSlow_ReturnSameResult</span></td><td>Passed (27.98ms)</td><td>Passed (25.44ms)</td><td class="change-negative">-9.08%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: "DEV-001", expected: "Online")</span></td><td>Passed (1.64ms)</td><td>Passed (1.68ms)</td><td class="change-positive">+2.44%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr></tbody></table></div></div><div class="section"><div class="section-title">Detailed Analysis</div><div class="detail-card warning"><div class="detail-header"><span class="method-name" style="font-size:14px">SampleApi.Tests.PublishServiceTests.FilterByPriority_NoMatch_ReturnEmpty</span><span class="verdict-pill verdict-warning">Warning</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Status</div><div class="metric-value" style="font-size:14px">Passed &rarr; Passed</div></div><div class="metric"><div class="metric-label">Duration</div><div class="metric-value" style="font-size:14px">0.62ms &rarr; 0.77ms</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">24.19%</div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: "DEV-003", expected: "Warning")</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Status</div><div class="metric-value" style="font-size:14px">Passed &rarr; Passed</div></div><div class="metric"><div class="metric-label">Duration</div><div class="metric-value" style="font-size:14px">0.01ms &rarr; 0ms</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">-100%</div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">SampleApi.Tests.MonitoringServiceTests.AggregateStatus_EmptyArray_ReturnEmpty</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Status</div><div class="metric-value" style="font-size:14px">Passed &rarr; Passed</div></div><div class="metric"><div class="metric-label">Duration</div><div class="metric-value" style="font-size:14px">1.01ms &rarr; 0.71ms</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">-29.7%</div></div></div></div></div>
+            </div>
+
+            <!-- API Test Tab -->
+            <div id="tab-api" class="tab-content">
+                <div class="summary-grid"><div class="summary-card"><div class="label">Total Endpoints</div><div class="value value-total">9</div></div><div class="summary-card"><div class="label">Regressions</div><div class="value value-regression">0</div></div><div class="summary-card"><div class="label">Warnings</div><div class="value value-warning">1</div></div><div class="summary-card"><div class="label">Improvements</div><div class="value value-improvement">4</div></div><div class="summary-card"><div class="label">Normal</div><div class="value value-normal">4</div></div></div><div class="section"><div class="section-title">Endpoint Comparison</div><div class="table-container"><table><thead><tr><th>Endpoint</th><th>HTTP Status</th><th>Baseline Time</th><th>Current Time</th><th>Time Change</th><th>Assertions</th><th>Verdict</th></tr></thead><tbody><tr><td><span class="method-name">Publish - Serialize Message</span></td><td>200</td><td>5ms</td><td>6ms</td><td class="change-positive">+20%</td><td style="color:var(--accent-green)">3/3</td><td><span class="verdict-pill verdict-warning">&#9679; Warning</span></td></tr><tr><td><span class="method-name">Publish - Filter By Priority</span></td><td>200</td><td>6ms</td><td>4ms</td><td class="change-negative">-33.33%</td><td style="color:var(--accent-green)">4/4</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Data - Parse Sensor Data</span></td><td>200</td><td>7ms</td><td>6ms</td><td class="change-negative">-14.29%</td><td style="color:var(--accent-green)">3/3</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Monitoring - Get Device Status (Existing)</span></td><td>200</td><td>5ms</td><td>4ms</td><td class="change-negative">-20%</td><td style="color:var(--accent-green)">3/3</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Monitoring - Get Device Status (Unknown)</span></td><td>200</td><td>4ms</td><td>3ms</td><td class="change-negative">-25%</td><td style="color:var(--accent-green)">2/2</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Publish - Batch Serialize</span></td><td>200</td><td>4ms</td><td>4ms</td><td class="change-neutral">0%</td><td style="color:var(--accent-green)">3/3</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Health Check</span></td><td>200</td><td>23ms</td><td>24ms</td><td class="change-positive">+4.35%</td><td style="color:var(--accent-green)">3/3</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Data - Convert to CSV</span></td><td>200</td><td>4ms</td><td>4ms</td><td class="change-neutral">0%</td><td style="color:var(--accent-green)">4/4</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Monitoring - Aggregate Status</span></td><td>200</td><td>11ms</td><td>12ms</td><td class="change-positive">+9.09%</td><td style="color:var(--accent-green)">3/3</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr></tbody></table></div></div><div class="section"><div class="section-title">Detailed Analysis</div><div class="detail-card warning"><div class="detail-header"><span class="method-name" style="font-size:14px">Publish - Serialize Message</span><span class="verdict-pill verdict-warning">Warning</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Response Time</div><div class="metric-value" style="font-size:14px">5ms &rarr; 6ms</div></div><div class="metric"><div class="metric-label">HTTP Status</div><div class="metric-value" style="font-size:14px">200 &rarr; 200</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">20%</div></div></div><div style="margin-top:10px;padding:10px;background:rgba(238,85,85,0.05);border-radius:6px;font-size:12px;color:var(--accent-red);font-family:var(--font-mono)">응답시간 +20% 증가</div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Publish - Filter By Priority</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Response Time</div><div class="metric-value" style="font-size:14px">6ms &rarr; 4ms</div></div><div class="metric"><div class="metric-label">HTTP Status</div><div class="metric-value" style="font-size:14px">200 &rarr; 200</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">-33.33%</div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Data - Parse Sensor Data</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Response Time</div><div class="metric-value" style="font-size:14px">7ms &rarr; 6ms</div></div><div class="metric"><div class="metric-label">HTTP Status</div><div class="metric-value" style="font-size:14px">200 &rarr; 200</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">-14.29%</div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Monitoring - Get Device Status (Existing)</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Response Time</div><div class="metric-value" style="font-size:14px">5ms &rarr; 4ms</div></div><div class="metric"><div class="metric-label">HTTP Status</div><div class="metric-value" style="font-size:14px">200 &rarr; 200</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">-20%</div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Monitoring - Get Device Status (Unknown)</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Response Time</div><div class="metric-value" style="font-size:14px">4ms &rarr; 3ms</div></div><div class="metric"><div class="metric-label">HTTP Status</div><div class="metric-value" style="font-size:14px">200 &rarr; 200</div></div><div class="metric"><div class="metric-label">Change</div><div class="metric-value" style="font-size:14px">-25%</div></div></div></div></div>
+            </div>
+
+            <!-- Benchmark Tab -->
+            <div id="tab-benchmark" class="tab-content">
+                <div class="summary-grid"><div class="summary-card"><div class="label">Total Benchmarks</div><div class="value value-total">28</div></div><div class="summary-card"><div class="label">Regressions</div><div class="value value-regression">0</div></div><div class="summary-card"><div class="label">Warnings</div><div class="value value-warning">0</div></div><div class="summary-card"><div class="label">Improvements</div><div class="value value-improvement">17</div></div><div class="summary-card"><div class="label">Normal</div><div class="value value-normal">11</div></div></div><div class="section"><div class="section-title">Benchmark Comparison</div><div class="table-container"><table><thead><tr><th>Method</th><th>Params</th><th>Baseline</th><th>Current</th><th>Time Change</th><th>Memory Change</th><th>Verdict</th></tr></thead><tbody><tr><td><span class="method-name">BatchSerialize_Fast</span></td><td><span class="param-tag">BatchSize=1000</span></td><td>532.79 us</td><td>516.42 us</td><td class="change-negative">-3.07%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Serialize_Slow</span></td><td><span class="param-tag">BatchSize=100</span></td><td>707.41 ns</td><td>661.04 ns</td><td class="change-negative">-6.56%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">AggregateStatus_Slow</span></td><td><span class="param-tag">DeviceCount=100</span></td><td>2.74 us</td><td>2.55 us</td><td class="change-negative">-6.96%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">AggregateStatus_Slow</span></td><td><span class="param-tag">DeviceCount=1000</span></td><td>23.98 us</td><td>22.67 us</td><td class="change-negative">-5.46%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">BatchSerializeSlow</span></td><td><span class="param-tag">BatchSize=100</span></td><td>70.05 us</td><td>66.82 us</td><td class="change-negative">-4.61%</td><td class="change-positive">+0.02%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Serialize_Slow</span></td><td><span class="param-tag">BatchSize=1000</span></td><td>688.49 ns</td><td>657.9 ns</td><td class="change-negative">-4.44%</td><td class="change-negative">-0.69%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Filter_Slow</span></td><td><span class="param-tag">BatchSize=100</span></td><td>1.66 us</td><td>1.57 us</td><td class="change-negative">-5.56%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">GetStatus_Slow</span></td><td><span class="param-tag">DeviceCount=1000</span></td><td>3.23 us</td><td>3.1 us</td><td class="change-negative">-3.9%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">BatchSerialize_Fast</span></td><td><span class="param-tag">BatchSize=100</span></td><td>53.24 us</td><td>49.87 us</td><td class="change-negative">-6.33%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Serialize_Fast</span></td><td><span class="param-tag">BatchSize=100</span></td><td>593.93 ns</td><td>541.22 ns</td><td class="change-negative">-8.87%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">AggregateStatus_Fast</span></td><td><span class="param-tag">DeviceCount=100</span></td><td>1.99 us</td><td>1.92 us</td><td class="change-negative">-3.65%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">ToCsv_Fast</span></td><td><span class="param-tag">RecordCount=500</span></td><td>71.33 us</td><td>66.68 us</td><td class="change-negative">-6.52%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">Filter_Slow</span></td><td><span class="param-tag">BatchSize=1000</span></td><td>15.89 us</td><td>15.4 us</td><td class="change-negative">-3.07%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">GetStatus_Fast</span></td><td><span class="param-tag">DeviceCount=100</span></td><td>12.05 ns</td><td>11.67 ns</td><td class="change-negative">-3.15%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">ToCsv_Slow</span></td><td><span class="param-tag">RecordCount=500</span></td><td>569.75 us</td><td>507.8 us</td><td class="change-negative">-10.87%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">GetStatus_Slow</span></td><td><span class="param-tag">DeviceCount=100</span></td><td>340.86 ns</td><td>325.37 ns</td><td class="change-negative">-4.55%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">GetStatus_Fast</span></td><td><span class="param-tag">DeviceCount=1000</span></td><td>12.63 ns</td><td>11.71 ns</td><td class="change-negative">-7.27%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-improvement">&#9679; Improvement</span></td></tr><tr><td><span class="method-name">BatchSerializeSlow</span></td><td><span class="param-tag">BatchSize=1000</span></td><td>692.64 us</td><td>681.77 us</td><td class="change-negative">-1.57%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Filter_Fast</span></td><td><span class="param-tag">BatchSize=1000</span></td><td>9.65 us</td><td>9.5 us</td><td class="change-negative">-1.57%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Serialize_Fast</span></td><td><span class="param-tag">BatchSize=1000</span></td><td>551.1 ns</td><td>549.92 ns</td><td class="change-negative">-0.22%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Parse_Slow</span></td><td><span class="param-tag">RecordCount=50</span></td><td>272.53 us</td><td>271.84 us</td><td class="change-negative">-0.25%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Filter_Fast</span></td><td><span class="param-tag">BatchSize=100</span></td><td>945.97 ns</td><td>931.21 ns</td><td class="change-negative">-1.56%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Parse_Slow</span></td><td><span class="param-tag">RecordCount=500</span></td><td>2.82 ms</td><td>2.77 ms</td><td class="change-negative">-1.98%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Parse_Fast</span></td><td><span class="param-tag">RecordCount=500</span></td><td>216.42 us</td><td>211.17 us</td><td class="change-negative">-2.42%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">AggregateStatus_Fast</span></td><td><span class="param-tag">DeviceCount=1000</span></td><td>20.27 us</td><td>20.13 us</td><td class="change-negative">-0.72%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">Parse_Fast</span></td><td><span class="param-tag">RecordCount=50</span></td><td>21.18 us</td><td>21.32 us</td><td class="change-positive">+0.66%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">ToCsv_Slow</span></td><td><span class="param-tag">RecordCount=50</span></td><td>13.26 us</td><td>13.21 us</td><td class="change-negative">-0.43%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr><tr><td><span class="method-name">ToCsv_Fast</span></td><td><span class="param-tag">RecordCount=50</span></td><td>6.84 us</td><td>6.82 us</td><td class="change-negative">-0.22%</td><td class="change-neutral">0%</td><td><span class="verdict-pill verdict-normal">&#9679; Normal</span></td></tr></tbody></table></div></div><div class="section"><div class="section-title">Detailed Analysis</div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">BatchSerialize_Fast</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-3.07%</div><div class="metric-sub">532.79 us &rarr; 516.42 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">681.59 KB &rarr; 681.6 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=1000</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:97%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Serialize_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-6.56%</div><div class="metric-sub">707.41 ns &rarr; 661.04 ns</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">1.12 KB &rarr; 1.12 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:93%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">AggregateStatus_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-6.96%</div><div class="metric-sub">2.74 us &rarr; 2.55 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">3.7 KB &rarr; 3.7 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">DeviceCount=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:93%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">AggregateStatus_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-5.46%</div><div class="metric-sub">23.98 us &rarr; 22.67 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">21.75 KB &rarr; 21.75 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">DeviceCount=1000</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:95%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">BatchSerializeSlow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-4.61%</div><div class="metric-sub">70.05 us &rarr; 66.82 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0.02%</div><div class="metric-sub">173.62 KB &rarr; 173.66 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:95%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Serialize_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-4.44%</div><div class="metric-sub">688.49 ns &rarr; 657.9 ns</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">-0.69%</div><div class="metric-sub">1.12 KB &rarr; 1.12 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=1000</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:96%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Filter_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-5.56%</div><div class="metric-sub">1.66 us &rarr; 1.57 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">1.27 KB &rarr; 1.27 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:94%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">GetStatus_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-3.9%</div><div class="metric-sub">3.23 us &rarr; 3.1 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">0 B &rarr; 0 B</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">DeviceCount=1000</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:96%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">BatchSerialize_Fast</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-6.33%</div><div class="metric-sub">53.24 us &rarr; 49.87 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">68.02 KB &rarr; 68.02 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:94%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Serialize_Fast</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-8.87%</div><div class="metric-sub">593.93 ns &rarr; 541.22 ns</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">728 B &rarr; 728 B</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:91%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">AggregateStatus_Fast</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-3.65%</div><div class="metric-sub">1.99 us &rarr; 1.92 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">328 B &rarr; 328 B</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">DeviceCount=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:96%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">ToCsv_Fast</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-6.52%</div><div class="metric-sub">71.33 us &rarr; 66.68 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">148.38 KB &rarr; 148.38 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">RecordCount=500</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:93%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">Filter_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-3.07%</div><div class="metric-sub">15.89 us &rarr; 15.4 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">16.37 KB &rarr; 16.37 KB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">BatchSize=1000</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:97%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">GetStatus_Fast</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-3.15%</div><div class="metric-sub">12.05 ns &rarr; 11.67 ns</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">0 B &rarr; 0 B</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">DeviceCount=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:97%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">ToCsv_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-10.87%</div><div class="metric-sub">569.75 us &rarr; 507.8 us</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">11.3 MB &rarr; 11.3 MB</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">RecordCount=500</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:89%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">GetStatus_Slow</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-4.55%</div><div class="metric-sub">340.86 ns &rarr; 325.37 ns</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">0 B &rarr; 0 B</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">DeviceCount=100</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:95%"></div></div></div></div><div class="detail-card improvement"><div class="detail-header"><span class="method-name" style="font-size:14px">GetStatus_Fast</span><span class="verdict-pill verdict-improvement">Improvement</span></div><div class="detail-metrics"><div class="metric"><div class="metric-label">Mean Time</div><div class="metric-value" style="color:var(--accent-green)">-7.27%</div><div class="metric-sub">12.63 ns &rarr; 11.71 ns</div></div><div class="metric"><div class="metric-label">Memory</div><div class="metric-value" style="color:var(--text-primary)">+0%</div><div class="metric-sub">0 B &rarr; 0 B</div></div><div class="metric"><div class="metric-label">Parameters</div><div class="metric-value" style="font-size:14px;color:var(--accent-blue)">DeviceCount=1000</div></div></div><div class="bar-container"><span class="bar-label">Baseline</span><div class="bar-track"><div class="bar-fill baseline" style="width:100%"></div></div></div><div class="bar-container"><span class="bar-label">Current</span><div class="bar-track"><div class="bar-fill current-better" style="width:93%"></div></div></div></div></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Performance Pipeline PoC &middot; Unit Test + Newman API Test + BenchmarkDotNet &middot; .NET 6 </p>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+        }
+    </script>
+</body>
+</html>
+

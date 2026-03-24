@@ -1,0 +1,351 @@
+{
+    "info": {
+        "name": "SampleApi Test Collection",
+        "_postman_id": "sample-api-collection",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/health",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["health"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('Health status is Healthy', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json.status).to.eql('Healthy');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Monitoring - Get Device Status (Existing)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/api/monitoring/status/DEV-001",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "monitoring", "status", "DEV-001"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('Response has correct schema', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json).to.have.property('deviceId');",
+                            "    pm.expect(json).to.have.property('status');",
+                            "    pm.expect(json.deviceId).to.eql('DEV-001');",
+                            "    pm.expect(json.status).to.eql('Online');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Monitoring - Get Device Status (Unknown)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/api/monitoring/status/DEV-999",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "monitoring", "status", "DEV-999"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Unknown device returns Unknown status', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json.status).to.eql('Unknown');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Monitoring - Aggregate Status",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[\"Online\", \"Offline\", \"Online\", \"Warning\", \"Online\", \"Offline\"]"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/monitoring/aggregate",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "monitoring", "aggregate"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('Aggregation results are correct', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json.Online || json.online).to.eql(3);",
+                            "    pm.expect(json.Offline || json.offline).to.eql(2);",
+                            "    pm.expect(json.Warning || json.warning).to.eql(1);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Data - Parse Sensor Data",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/data/parse",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "data", "parse"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('Parsed 2 sensor readings', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json).to.be.an('array');",
+                            "    pm.expect(json.length).to.eql(2);",
+                            "    pm.expect(json[0].sensorId).to.eql('S-001');",
+                            "    pm.expect(json[0].value).to.eql(23.5);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Data - Convert to CSV",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[{\"SensorId\":\"S-001\",\"Value\":23.5,\"Timestamp\":\"2024-01-01T10:00:00Z\"},{\"SensorId\":\"S-002\",\"Value\":67.8,\"Timestamp\":\"2024-01-01T10:01:00Z\"}]"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/data/csv",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "data", "csv"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('CSV has correct header', function () {",
+                            "    pm.expect(pm.response.text()).to.include('SensorId,Value,Timestamp');",
+                            "});",
+                            "pm.test('CSV has data rows', function () {",
+                            "    var lines = pm.response.text().trim().split('\\n');",
+                            "    pm.expect(lines.length).to.be.above(1);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Publish - Serialize Message",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"AlertId\":\"ALERT-001\",\"DeviceId\":\"DEV-042\",\"Priority\":\"High\",\"Message\":\"Temperature exceeded\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{\"zone\":\"A1\"}}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/publish/serialize",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "publish", "serialize"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('Response has serialization info', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json).to.have.property('sizeBytes');",
+                            "    pm.expect(json).to.have.property('base64');",
+                            "    pm.expect(json.sizeBytes).to.be.above(0);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Publish - Batch Serialize",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"High\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}}]"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/publish/batch",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "publish", "batch"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('Batch processed 2 messages', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json.count).to.eql(2);",
+                            "    pm.expect(json.totalBytes).to.be.above(0);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Publish - Filter By Priority",
+            "request": {
+                "method": "POST",
+                "header": [
+                    { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"Messages\":[{\"AlertId\":\"A-001\",\"DeviceId\":\"D-001\",\"Priority\":\"Critical\",\"Message\":\"Msg1\",\"Timestamp\":\"2024-06-15T12:00:00Z\",\"Tags\":{}},{\"AlertId\":\"A-002\",\"DeviceId\":\"D-002\",\"Priority\":\"Normal\",\"Message\":\"Msg2\",\"Timestamp\":\"2024-06-15T12:01:00Z\",\"Tags\":{}},{\"AlertId\":\"A-003\",\"DeviceId\":\"D-003\",\"Priority\":\"Critical\",\"Message\":\"Msg3\",\"Timestamp\":\"2024-06-15T12:02:00Z\",\"Tags\":{}}],\"AllowedPriorities\":[\"Critical\"]}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/publish/filter",
+                    "host": ["{{baseUrl}}"],
+                    "path": ["api", "publish", "filter"]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "pm.test('Response time is acceptable', function () {",
+                            "    pm.expect(pm.response.responseTime).to.be.below(parseInt(pm.environment.get('maxResponseTimeMs')));",
+                            "});",
+                            "pm.test('Filter returns correct count', function () {",
+                            "    var json = pm.response.json();",
+                            "    pm.expect(json.totalInput).to.eql(3);",
+                            "    pm.expect(json.filteredCount).to.eql(2);",
+                            "});",
+                            "pm.test('All filtered messages have correct priority', function () {",
+                            "    var json = pm.response.json();",
+                            "    json.messages.forEach(function(msg) {",
+                            "        pm.expect(msg.priority).to.eql('Critical');",
+                            "    });",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -28,7 +28,25 @@
       "Bash(powershell.exe -NoProfile -Command \"[System.IO.File]::ReadAllLines\\(''scripts\\\\compare-benchmarks.ps1''\\)[180..185] | ForEach-Object { $_ }\")",
       "Bash(powershell.exe -NoProfile -Command \"try { $null = [System.Management.Automation.Language.Parser]::ParseFile\\(''scripts\\\\compare-benchmarks.ps1'', [ref]$null, [ref]$errors\\); $errors | ForEach-Object { $_.ToString\\(\\) } } catch { $_.Exception.Message }\")",
       "Bash(pwsh.exe -NoProfile -File scripts/compare-benchmarks.ps1)",
-      "Bash(pwsh.exe -NoProfile -File scripts/generate-report.ps1)"
+      "Bash(pwsh.exe -NoProfile -File scripts/generate-report.ps1)",
+      "Bash(pwsh scripts/run-unit-baseline.ps1)",
+      "Bash(cd:*)",
+      "Bash(pwsh scripts/run-unit-current.ps1)",
+      "Bash(pwsh scripts/compare-unit-tests.ps1)",
+      "Bash(pwsh scripts/run-api-baseline.ps1)",
+      "Bash(pwsh -Command ':*)",
+      "Bash(node:*)",
+      "Bash(pwsh scripts/run-api-current.ps1)",
+      "Bash(pwsh scripts/compare-api-tests.ps1)",
+      "Bash(pwsh scripts/generate-unified-report.ps1 -NoOpen)",
+      "Bash(start:*)",
+      "Bash(pwsh scripts/run-all-tests.ps1 -SkipAI -NoOpen)",
+      "Bash(find C:/Users/cross/.claude/plugins/cache/nyldn-plugins/octo/9.4.2/.claude-plugin/skills -name *.md)",
+      "Bash(find C:/Users/cross/.claude/plugins/cache/nyldn-plugins/octo/9.4.2/.claude-plugin/commands -name *.md)",
+      "Bash(python -c \":*)",
+      "Bash(pip install:*)",
+      "Bash(python:*)",
+      "Bash(pip show:*)"
     ]
   },
   "enabledPlugins": {

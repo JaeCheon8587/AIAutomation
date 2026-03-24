@@ -1,0 +1,186 @@
+{
+  "Summary": {
+    "Improvements": 2,
+    "Warnings": 1,
+    "Normal": 11,
+    "TotalTests": 14,
+    "Regressions": 0
+  },
+  "Coverage": null,
+  "Timestamp": "2026-03-21T11:32:23.7002004+09:00",
+  "Comparisons": [
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 2.74,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.PublishServiceTests.BatchSerialize_FastAndSlow_ReturnSameResults",
+      "DurationChangePercent": -0.36,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 2.73
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 0.39,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.DataParsingServiceTests.ParseSensorData_CorrectValues",
+      "DurationChangePercent": 0.0,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 0.39
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 0.01,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: \"DEV-003\", expected: \"Warning\")",
+      "DurationChangePercent": -100.0,
+      "Verdict": "Improvement",
+      "Parameters": "",
+      "CurrentDurationMs": 0.0
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 20.57,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.PublishServiceTests.SerializeMessage_FastAndSlow_ReturnSameBytes",
+      "DurationChangePercent": -12.59,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 17.98
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 144.0,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.DataParsingServiceTests.ParseSensorData_FastAndSlow_ReturnSameResult",
+      "DurationChangePercent": -2.57,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 140.3
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 2.5,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.DataParsingServiceTests.ConvertToCsv_FastAndSlow_ReturnSameContent",
+      "DurationChangePercent": -2.0,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 2.45
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 3.92,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.PublishServiceTests.FilterByPriority_FastAndSlow_ReturnSameResults",
+      "DurationChangePercent": 0.26,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 3.93
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 0.38,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.DataParsingServiceTests.ConvertToCsv_HasCorrectHeader",
+      "DurationChangePercent": -2.63,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 0.37
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 0.62,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.PublishServiceTests.FilterByPriority_NoMatch_ReturnEmpty",
+      "DurationChangePercent": 24.19,
+      "Verdict": "Warning",
+      "Parameters": "",
+      "CurrentDurationMs": 0.77
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 1.01,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.MonitoringServiceTests.AggregateStatus_EmptyArray_ReturnEmpty",
+      "DurationChangePercent": -29.7,
+      "Verdict": "Improvement",
+      "Parameters": "",
+      "CurrentDurationMs": 0.71
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 0.0,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: \"DEV-002\", expected: \"Offline\")",
+      "DurationChangePercent": 0.0,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 0.01
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 0.01,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: \"DEV-999\", expected: \"Unknown\")",
+      "DurationChangePercent": 0.0,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 0.01
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 27.98,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.MonitoringServiceTests.AggregateStatus_FastAndSlow_ReturnSameResult",
+      "DurationChangePercent": -9.08,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 25.44
+    },
+    {
+      "BaselineOutcome": "Passed",
+      "StackTrace": "",
+      "BaselineDurationMs": 1.64,
+      "ErrorMessage": "",
+      "CurrentOutcome": "Passed",
+      "Method": "SampleApi.Tests.MonitoringServiceTests.GetDeviceStatus_FastAndSlow_ReturnSameResult(deviceId: \"DEV-001\", expected: \"Online\")",
+      "DurationChangePercent": 2.44,
+      "Verdict": "Normal",
+      "Parameters": "",
+      "CurrentDurationMs": 1.68
+    }
+  ],
+  "TestType": "UnitTest",
+  "Thresholds": {
+    "DurationWarningPercent": 20,
+    "CoverageDropWarningPercent": 3
+  }
+}

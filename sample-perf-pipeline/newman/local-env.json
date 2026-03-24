@@ -1,0 +1,16 @@
+{
+    "id": "local-env",
+    "name": "Local Environment",
+    "values": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:5000",
+            "enabled": true
+        },
+        {
+            "key": "maxResponseTimeMs",
+            "value": "500",
+            "enabled": true
+        }
+    ]
+}
